@@ -1,0 +1,8 @@
+.DS_Store
+
+# Local portfolio templates
+/START_HERE.md
+/docs/decisions/0001-template.md
+
+# Evidence index template, pending published evidence
+/docs/evidence/README.md
