@@ -1,0 +1,26 @@
+{"displayMaxHz":120,"event":"setup","fish":50,"ornament":true,"os":"Version 27.3.1 (Build 26C91)","requestedUpdateHz":30,"runsPerMode":1,"sampleSeconds":4,"session":"baseline","settleSeconds":2,"windowHeight":700,"windowWidth":1000}
+{"cpuPercentOneCore":39.09360372636538,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":34.951916,"mode":"moving","p95UpdateMs":34.611042000000005,"referenceSample":false,"run":1,"seconds":4.111915625,"session":"baseline","updateHz":29.91306515439504,"updates":123}
+{"cpuPercentOneCore":0.08986543290444719,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"paused","p95UpdateMs":0,"referenceSample":false,"run":1,"seconds":4.225206375,"session":"baseline","updateHz":0,"updates":0}
+{"cpuPercentOneCore":0.02528470840537087,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"hidden","p95UpdateMs":0,"referenceSample":false,"run":1,"seconds":4.065698459,"session":"baseline","updateHz":0,"updates":0}
+{"attempt":1,"copiedExactText":true,"detailMs":38.347834,"event":"retrieval","mode":"moving","searchMs":30.293875,"session":"baseline"}
+{"attempt":2,"copiedExactText":true,"detailMs":22.853959,"event":"retrieval","mode":"moving","searchMs":14.12825,"session":"baseline"}
+{"attempt":3,"copiedExactText":true,"detailMs":27.169334,"event":"retrieval","mode":"moving","searchMs":15.987708,"session":"baseline"}
+{"attempt":4,"copiedExactText":true,"detailMs":21.949625,"event":"retrieval","mode":"moving","searchMs":13.97825,"session":"baseline"}
+{"attempt":5,"copiedExactText":true,"detailMs":22.778625,"event":"retrieval","mode":"moving","searchMs":14.4625,"session":"baseline"}
+{"attempt":1,"copiedExactText":true,"detailMs":22.468333,"event":"retrieval","mode":"paused","searchMs":14.036458,"session":"baseline"}
+{"attempt":2,"copiedExactText":true,"detailMs":23.380416,"event":"retrieval","mode":"paused","searchMs":14.049000000000001,"session":"baseline"}
+{"attempt":3,"copiedExactText":true,"detailMs":22.713832999999997,"event":"retrieval","mode":"paused","searchMs":14.155417,"session":"baseline"}
+{"attempt":4,"copiedExactText":true,"detailMs":21.454583999999997,"event":"retrieval","mode":"paused","searchMs":13.918958,"session":"baseline"}
+{"attempt":5,"copiedExactText":true,"detailMs":22.897875000000003,"event":"retrieval","mode":"paused","searchMs":14.436084,"session":"baseline"}
+{"event":"complete","fixtureUnchanged":true,"session":"baseline"}
+{"displayMaxHz":120,"event":"setup","fish":50,"ornament":true,"os":"Version 27.3.1 (Build 26C91)","requestedUpdateHz":30,"runsPerMode":3,"sampleSeconds":60,"session":"first-long-run","settleSeconds":10,"windowHeight":700,"windowWidth":1000}
+{"cpuPercentOneCore":39.86099738271391,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":42.382458,"mode":"moving","p95UpdateMs":34.793,"referenceSample":true,"run":1,"seconds":63.992703833,"session":"first-long-run","updateHz":30.003420468223553,"updates":1920}
+{"cpuPercentOneCore":0.001552269873623118,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"paused","p95UpdateMs":0,"referenceSample":true,"run":1,"seconds":63.713147875,"session":"first-long-run","updateHz":0,"updates":0}
+{"cpuPercentOneCore":0.0030719642857445356,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"hidden","p95UpdateMs":0,"referenceSample":true,"run":1,"seconds":61.003313375,"session":"first-long-run","updateHz":0,"updates":0}
+{"cpuPercentOneCore":0.1237772851715302,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"moving","p95UpdateMs":0,"referenceSample":false,"run":2,"seconds":61.916045334,"session":"first-long-run","updateHz":0,"updates":0}
+{"cpuPercentOneCore":0.020305631725427008,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"paused","p95UpdateMs":0,"referenceSample":false,"run":2,"seconds":61.337663208,"session":"first-long-run","updateHz":0,"updates":0}
+{"displayMaxHz":120,"event":"setup","fish":50,"ornament":true,"os":"Version 27.3.1 (Build 26C91)","requestedUpdateHz":30,"runsPerMode":2,"sampleSeconds":60,"session":"reordered-long-run","settleSeconds":10,"windowHeight":700,"windowWidth":1000}
+{"cpuPercentOneCore":38.79975798023711,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":40.668083,"mode":"moving","p95UpdateMs":35.671042,"referenceSample":true,"run":1,"seconds":62.299664375,"session":"reordered-long-run","updateHz":30.000161618045635,"updates":1869}
+{"cpuPercentOneCore":0.0015618434796084647,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"paused","p95UpdateMs":0,"referenceSample":true,"run":1,"seconds":62.362202917,"session":"reordered-long-run","updateHz":0,"updates":0}
+{"cpuPercentOneCore":39.43543377708506,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":37.951499999999996,"mode":"moving","p95UpdateMs":36.184167,"referenceSample":true,"run":2,"seconds":63.813166459,"session":"reordered-long-run","updateHz":29.993810152482343,"updates":1914}
+{"event":"error","message":"Wrong window state for the paused sample.","session":"reordered-long-run"}

@@ -1,4 +1,7 @@
 .DS_Store
+/.build/
+/DerivedData/
+xcuserdata/
 
 # Local portfolio templates
 /START_HERE.md

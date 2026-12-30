@@ -1,0 +1,22 @@
+{"drawnSlots":50,"event":"setup","fish":50,"ornament":1,"os":"Version 27.3.1 (Build 26C91)","reduceMotion":false,"requestedUpdateHz":30,"samplePlan":["moving","paused","moving","paused","moving","paused","hidden","hidden","hidden"],"sampleSeconds":60,"screens":["{{0, 52}, {1512, 897}}"],"settleSeconds":10}
+{"attempt":1,"copiedExactText":true,"detailMs":68.656415999999993,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":267.69908399999997,"searchMs":49.519750000000002}
+{"attempt":2,"copiedExactText":true,"detailMs":35.405583999999998,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":96.22312500000001,"searchMs":19.506333999999999}
+{"attempt":3,"copiedExactText":true,"detailMs":37.322458000000005,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":425.46925000000005,"searchMs":20.268125000000001}
+{"attempt":4,"copiedExactText":true,"detailMs":40.948957999999998,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":101.934584,"searchMs":21.459333000000001}
+{"attempt":5,"copiedExactText":true,"detailMs":42.954958000000005,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":109.23049999999999,"searchMs":23.858000000000001}
+{"attempt":1,"copiedExactText":true,"detailMs":34.481707999999998,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":91.226666999999992,"searchMs":18.316708000000002}
+{"attempt":2,"copiedExactText":true,"detailMs":37.130082999999999,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":94.977166999999994,"searchMs":20.297875000000001}
+{"attempt":3,"copiedExactText":true,"detailMs":40.461375000000004,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":105.28075000000001,"searchMs":20.978000000000002}
+{"attempt":4,"copiedExactText":true,"detailMs":39.398125,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":99.492667000000012,"searchMs":19.883292000000001}
+{"attempt":5,"copiedExactText":true,"detailMs":43.945625,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":100.499667,"searchMs":21.783083000000001}
+{"event":"ornament","hideAndShow":true}
+{"appActive":false,"cpuPercentOneCore":1.7862522056629391,"drawnSlots":50,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":34.354666000000002,"mode":"moving","p95UpdateMs":33.962582999999995,"run":1,"seconds":60.111948167000001,"updateHz":30.010672670069145,"updates":1804}
+{"appActive":false,"cpuPercentOneCore":0.021236640670388569,"drawnSlots":50,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"paused","p95UpdateMs":0,"run":1,"seconds":61.558700375000001,"updateHz":0,"updates":0}
+{"appActive":false,"cpuPercentOneCore":0.99677185107534372,"drawnSlots":50,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":34.397375000000004,"mode":"moving","p95UpdateMs":34.053667000000004,"run":2,"seconds":61.035030167000002,"updateHz":29.999165970593268,"updates":1831}
+{"appActive":false,"cpuPercentOneCore":0.0038587788786031822,"drawnSlots":50,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"paused","p95UpdateMs":0,"run":2,"seconds":61.884862417000001,"updateHz":0,"updates":0}
+{"appActive":false,"cpuPercentOneCore":0.99684954716769525,"drawnSlots":50,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":34.379708000000001,"mode":"moving","p95UpdateMs":34.170290999999999,"run":3,"seconds":61.58281375,"updateHz":29.992133966109986,"updates":1847}
+{"appActive":false,"cpuPercentOneCore":0.0055151368718043218,"drawnSlots":50,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"paused","p95UpdateMs":0,"run":3,"seconds":61.575987667,"updateHz":0,"updates":0}
+{"appActive":false,"cpuPercentOneCore":0.0039735961810890806,"drawnSlots":0,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"hidden","p95UpdateMs":0,"run":1,"seconds":61.606662792000002,"updateHz":0,"updates":0}
+{"appActive":false,"cpuPercentOneCore":0.0059250284836367077,"drawnSlots":0,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"hidden","p95UpdateMs":0,"run":2,"seconds":61.451181374999997,"updateHz":0,"updates":0}
+{"appActive":false,"cpuPercentOneCore":0.0032039903042956511,"drawnSlots":0,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"hidden","p95UpdateMs":0,"run":3,"seconds":61.610673333000001,"updateHz":0,"updates":0}
+{"event":"complete","fixtureUnchanged":true}

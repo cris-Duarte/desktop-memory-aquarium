@@ -1,0 +1,6 @@
+{"drawnSlots":50,"event":"setup","fish":50,"ornament":1,"os":"Version 27.3.1 (Build 26C91)","reduceMotion":false,"requestedUpdateHz":30,"samplePlan":["covered","covered","covered"],"sampleSeconds":60,"screens":["{{0, 52}, {1512, 897}}"],"settleSeconds":10}
+{"event":"ornament","hideAndShow":true}
+{"appActive":false,"cpuPercentOneCore":0.015034959812258584,"drawnSlots":0,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"covered","p95UpdateMs":0,"run":1,"seconds":62.487696124999999,"surfaceVisible":false,"updateHz":0,"updates":0}
+{"appActive":false,"cpuPercentOneCore":0.0061767431771908706,"drawnSlots":0,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"covered","p95UpdateMs":0,"run":2,"seconds":61.909648666000002,"surfaceVisible":false,"updateHz":0,"updates":0}
+{"appActive":false,"cpuPercentOneCore":0.0042526296433860536,"drawnSlots":0,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"covered","p95UpdateMs":0,"run":3,"seconds":62.478988833000003,"surfaceVisible":false,"updateHz":0,"updates":0}
+{"event":"complete","fixtureUnchanged":true}

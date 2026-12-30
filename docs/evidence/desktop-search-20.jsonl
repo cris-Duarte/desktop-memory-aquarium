@@ -1,0 +1,16 @@
+{"drawnSlots":20,"event":"setup","fish":50,"ornament":1,"os":"Version 27.3.1 (Build 26C91)","reduceMotion":false,"requestedUpdateHz":30,"samplePlan":["moving","paused","hidden"],"sampleSeconds":5,"screens":["{{0, 52}, {1512, 897}}"],"settleSeconds":2}
+{"attempt":1,"copiedExactText":true,"detailMs":50.619458000000002,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":159.64400000000001,"searchMs":36.363582999999998}
+{"attempt":2,"copiedExactText":true,"detailMs":35.520375000000001,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":79.071083000000002,"searchMs":9.5697920000000014}
+{"attempt":3,"copiedExactText":true,"detailMs":27.485834000000001,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":98.518040999999997,"searchMs":13.539249999999999}
+{"attempt":4,"copiedExactText":true,"detailMs":27.410166999999998,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":90.756457999999995,"searchMs":13.377625}
+{"attempt":5,"copiedExactText":true,"detailMs":28.714707999999998,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":90.665291999999994,"searchMs":13.762}
+{"attempt":1,"copiedExactText":true,"detailMs":28.600375,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":90.832833000000008,"searchMs":13.795167000000001}
+{"attempt":2,"copiedExactText":true,"detailMs":27.859166999999999,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":90.987957999999992,"searchMs":13.545084000000001}
+{"attempt":3,"copiedExactText":true,"detailMs":29.312624999999997,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":89.592792000000003,"searchMs":13.919499999999999}
+{"attempt":4,"copiedExactText":true,"detailMs":28.682874999999999,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":90.984125000000006,"searchMs":13.9565}
+{"attempt":5,"copiedExactText":true,"detailMs":21.273416999999998,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":64.932165999999995,"searchMs":9.299417}
+{"event":"ornament","hideAndShow":true}
+{"appActive":false,"cpuPercentOneCore":1.9429284185628735,"drawnSlots":20,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":33.851375000000004,"mode":"moving","p95UpdateMs":33.372833999999997,"run":1,"seconds":5.2167645,"surfaceVisible":true,"updateHz":30.09528223863661,"updates":157}
+{"appActive":false,"cpuPercentOneCore":0.090572869653338745,"drawnSlots":20,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"paused","p95UpdateMs":0,"run":1,"seconds":5.0037058749999996,"surfaceVisible":true,"updateHz":0,"updates":0}
+{"appActive":false,"cpuPercentOneCore":0.019511851722903161,"drawnSlots":0,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"hidden","p95UpdateMs":0,"run":1,"seconds":5.3198436249999999,"surfaceVisible":false,"updateHz":0,"updates":0}
+{"event":"complete","fixtureUnchanged":true}

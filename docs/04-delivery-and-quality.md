@@ -1,25 +1,27 @@
 # 04 · Delivery and quality
 
-**Last reviewed** · 2026-12-29  
-**Stage** · Pre-implementation  
-**Test status** · All checks planned
+**Last reviewed** · 2026-12-30
+
+**Stage** · M3 extended to the macOS desktop. The [desktop verification](#desktop-verification) separates native checks, simulations and pending manual work. M4 remains open.
 
 ## Delivery plan and progress
 
-Use the [Discovery decision](01-discovery.md#discovery-plan) to confirm the command-recall scenarios for the prototype. The milestones cover [MVP requirements F-01 through F-05](02-product.md#scope-and-prioritization) and use the [proposed SwiftUI and JSON architecture](03-architecture.md#decision).
+Use the [Discovery decision](01-discovery.md#discovery-plan) to confirm the command-recall scenarios for the prototype. The milestones cover [MVP requirements F-01 through F-06](02-product.md#scope-and-prioritization) and use the [AppKit, SwiftUI and JSON architecture](03-architecture.md#decision).
 
 | Milestone | Deliverable and exit criteria | Status | Evidence to capture |
 |---|---|---|---|
-| M1 · Save and retrieve a command | Create and edit a fish in the stationary view. Quit and reopen the app, find the intended fish by text and project, and copy its body with whitespace intact. Pass T-01 and T-02. | Planned | A clean-checkout run guide, automated test results, and a short capture-to-copy demo. |
-| M2 · Complete the local lifecycle | Release, restore, and permanently delete fish from the local collection. Verify that real file writes, failed saves, and restarts leave the visible state consistent with the saved file. Pass T-03 through T-07. | Planned | Local repository and restart test results, including failure and interruption outcomes. |
-| M3 · Deliver the accessible aquarium | Select a moving text fish or a stationary result, pause motion, and toggle the ASCII ornament. Run the 50-fish protocol, record a baseline, and verify the resulting performance budget. Pass T-08 through T-10. | Planned | Raw timing and resource measurements, profiling traces, and keyboard and VoiceOver notes. |
+| M1 · Save and retrieve a command | Create and edit a fish in the stationary view. Quit and reopen the app, find the intended fish by text and project, and copy its body with whitespace intact. Pass T-01 and T-02. | Verified on the development Mac | [Local run guide](../README.md#run-locally) and M1 verification below. |
+| M2 · Complete the local lifecycle | Release, restore, and permanently delete fish from the local collection. Verify that real file writes, failed saves, and restarts leave the visible state consistent with the saved file. Pass T-03 through T-07. | Verified on the development Mac | Lifecycle smoke test, repository checks, and process-interruption results below. |
+| M3 · Deliver the accessible aquarium | Select a text fish or a stationary result, pause motion, and toggle the ASCII ornament. Run the 50-fish protocol, record a baseline, and verify the resulting performance budget. Pass T-08 through T-10. | Implemented. The recorded samples met the budget. Manual checks are pending. | [50-fish results](#m3-verification--50-fish) and [raw measurements](evidence/aquarium-50-profile.jsonl). |
 | M4 · Verify the MVP candidate | Build from a clean checkout, repeat the core flow on the development Mac and the proposed minimum macOS version, and review the [product validation gates](02-product.md#roadmap-and-decision-gates). Record the build, supported versions verified, and remaining issues. | Planned | Build and test report, one-workweek usage log, and a link to the reviewed commit or release candidate. |
+
+The approved desktop integration extends the M3 experience before M4. Keep the original window results below as a separate baseline. Recheck T-01 through T-10 using the menu, fishing panels and shared collection. The desktop checks apply to the candidate even if the original window passed.
 
 ## Reproducible setup
 
-- **Build.** Record the project and scheme names, exact Xcode build, macOS version, and clean-checkout build, run, and test commands with the first working app. Treat macOS 14 Sonoma as the proposed minimum until tested.
-- **Test storage.** Run each repository test against a fresh temporary directory. Use a disposable test app data location for relaunch and profiling runs. Load fixtures through the real JSON repository and keep the fixture and build revision with the results.
-- **Synthetic collection.** Prepare one repeatable version 1 fixture with 50 active fish and stable UUIDs. Use 20 commands and 10 each of reminders, tasks, and ideas. Assign 20 fish to Sample App A, 20 to Sample App B, and leave 10 without a project. Include short and long titles, accented text, emoji, a right-to-left title, similar command names, and multiline bodies. Give one fish in each sample project the title *Check current branch* with distinct bodies and known IDs.
+- **Build.** Open `DesktopMemoryAquarium.xcodeproj` and run the **Desktop Memory Aquarium** scheme with Xcode, or use `bash scripts/build-app.sh` and `open ".build/Desktop Memory Aquarium.app"` from the checkout. In a regular macOS terminal, use `bash scripts/test-command-flow.sh` for the command flow checks. macOS 14 Sonoma is the deployment target and remains to be tested on that OS.
+- **Test storage.** Automated checks use a fresh temporary directory. To run the same UI flow with disposable data, create a temporary directory and launch the debug build with `open -n --env "AQUARIUM_DATA_DIRECTORY=$aquarium_test_dir" ".build/Desktop Memory Aquarium.app"`, using the same directory after quitting. Load fixtures through the real JSON repository and keep the fixture and build revision with the results.
+- **Synthetic collection.** The [50-fish fixture](../Tests/Fixtures/aquarium-50.json) has stable UUIDs, 20 commands, and 10 each of reminders, tasks, and ideas. Each sample project has 20 fish and 10 fish are untagged. Titles include accented text, emoji, right-to-left text, and intentionally long names. Each sample project has a distinct *Check current branch* fish.
 
 ## Acceptance and test matrix
 
@@ -32,13 +34,103 @@ Use the [Discovery decision](01-discovery.md#discovery-plan) to confirm the comm
 | T-05 | Invalid or inaccessible store | Open malformed JSON, duplicate IDs, a valid file with a future schema version, and an unreadable file. Compare the saved bytes after restoring read access. Correct the test fixture and retry. | The app reports a read error, preserves the file, and blocks writes until a valid collection loads. Retry recovers once the file can be loaded. | Repository integration |
 | T-06 | Interruption during save | Run the process-interruption protocol in a disposable test store. Relaunch after each termination and decode the file. | The entire previous or next snapshot loads according to when termination occurred. An acknowledged save survives relaunch. | Process-level test |
 | T-07 | Serialized commits | Queue changes to two different fish through the same repository. In the app, hold a save in progress, try Save again, and let the original write complete. Relaunch and inspect the file. | Both repository changes persist. The repeated Save results in one commit and one fish. | Repository integration and app smoke test |
-| T-08 | F-04 · Frame pacing and interaction | Run the 50-fish protocol in moving, paused, and hidden modes. Check selection at the reference and narrow window sizes. | The right details open from the tank and list. Titles remain legible or truncate predictably. The stopped-motion and performance checks below pass. | Profile and manual interaction check |
+| T-08 | F-04 · Frame pacing and interaction | Run the 50-fish protocol in moving, paused, and hidden modes. Check stationary fish on wide and narrow desktops, including targets near a screen seam or the search panel. | The right details open from the tank and list. Titles remain legible or truncate predictably. The stopped-motion and performance checks below pass. | Profile and manual interaction check |
 | T-09 | F-01–F-04 · Accessible workflow | Use keyboard only, then VoiceOver, to create, find, copy, edit, and release a fish and access restoration. Repeat with Reduce Motion on. | Labels include the full title and category. Focus moves to details and returns to a usable control. Pause and Reduce Motion stop swimming and skip hatch and release effects while actions remain available. | Manual on macOS |
 | T-10 | F-05 · Ornament | Toggle the built-in ASCII ornament with 50 fish outside the measured runs and select a fish near it. | The ornament shows and hides, and adjacent fish and stationary controls remain operable. | Manual on macOS |
 
+### Desktop checks before M4
+
+| Scenario | Evidence required |
+|---|---|
+| Launch and Spaces | No conventional app window. Change Spaces, type in Terminal and start a Finder selection on a fish. The desktop remains interactive and visible fish keep swimming. |
+| Fishing | Activate from the menu and shortcut. Check focus, first character, arrows, exact copy, Esc, occupied shortcut, keyboard-only controls and VoiceOver. Pause and Reduce Motion survive fishing. Full-screen Terminal blocks fishing without switching desktops. Maximizing a regular window still allows fishing. |
+| Real scenery | Test bottom, left, right and auto-hidden Dock. Move a folder, remove it mid-visit, group icons, open files, drag a document between two narrow obstacles, deny and revoke Finder access. No invisible click traps. |
+| Displays | Change scale, offset and arrangement. Follow a single ID across a shared edge. Disconnect a screen during fishing, editing and failed save. Retain the query, selection and draft. Check separate Spaces and mirrored displays. |
+| Depth | With 50 active fish and 20 places, see all 50 IDs after 30 replacements. Freeze just before and after a swap. Verify the selected identity, search and copy a submerged command. With no space, all 50 remain searchable. |
+| Storage | Reload the same file after a desktop session. Motion never changes its bytes. Exercise the failure, retry and permanent deletion cases from T-03 to T-07. |
+
+Measure 50 simultaneously drawn fish separately from 50 stored with 20 drawn. Use the M3 thresholds below and repeat three 60-second samples per state after 10 seconds settling. Record hardware, usable display geometry, visible count, update cadence, CPU and whether the desktop was visible or fully covered. Check paused and hidden idleness. Time shortcut-to-search separately from search and detail appearance. Start five fishing lookups in motion and five paused. Require ten exact copies. Keep public evidence synthetic, identify measurements that use a harness and mark untested native cases explicitly.
+
 For T-02, use a command body containing tabs, blank lines, trailing spaces, a final newline, and non-ASCII text. Compare the bytes of the decoded body string across the round trip. JSON escaping can change the serialized representation of the same text.
 
+### M1 verification
+
+On 2026-12-29, the local build and four command flow checks passed on Apple silicon with macOS 27.3.1, Swift 6.3.3, and macOS SDK 26.5 from the Command Line Tools. The checks covered validation, search by title and body, category and project filtering, edits under a stable ID, exact text copying, and preservation of an unsupported store.
+
+The manual smoke test used a temporary store. The saved multiline command survived canceling an edit, quitting, and reopening. Searching by a body fragment found the fish, and **Copy Text** put the original UTF-8 bytes on the system pasteboard. The shared Xcode scheme and project structure were checked separately. Running the scheme in the full Xcode app and launching on macOS 14 remain to be verified.
+
+### M2 verification
+
+The macOS smoke test used two synthetic fish in a temporary store. The released fish appeared in **Released Fish** after relaunch. A read-only data directory prevented restoration, kept the fish selected in Released Fish, and left the file byte-for-byte intact. After restoring write access, the same action succeeded. Relaunch confirmed the original ID, text, category, and project in the aquarium. Canceling permanent deletion kept the fish available. Confirming it removed the fish across the next relaunch and preserved the other record.
+
+The command-flow script covers failure and retry for create, edit, release, restore, and delete, including a real write-permission failure. It also checks malformed JSON, duplicate IDs, unsupported versions, unreadable input, serialized writes, and repeated Save input while a model write is pending. A child process using the real repository was terminated at each side of the atomic write and reopened with the expected complete snapshot. In a separate 64 MiB stress check of Foundation's atomic write, a partially written temporary file was observed when the writer was terminated. The destination matched a complete snapshot.
+
+## Desktop verification
+
+The development build was exercised on 2026-12-30 on a MacBook Pro (Mac15,6), M3 Pro, macOS 27.3.1 (26C91), Swift 6.3.3 and SDK 26.5. The code was in the working tree based on `ec1587f`. The single display measured 1512 × 982 points with 1512 × 897 usable, starting at (0, 52). The optimized profile used the [same 50 synthetic records](../Tests/Fixtures/aquarium-50.json), the ASCII decoration and a 30 Hz target. Reduce Motion was off. Finder queries were disabled.
+
+### Reproduce on a Mac
+
+Run the commands separately in a normal desktop Space. Leave part of the desktop visible. The two full profiles take about 11 minutes each. The separate panel check briefly shows the fishing controls. Its optional shortcut check tries to register ⌃⌘P twice and releases it immediately.
+
+```sh
+bash scripts/test-command-flow.sh
+AQUARIUM_PANEL_CHECKS=1 AQUARIUM_SHORTCUT_CHECK=1 bash scripts/profile-aquarium.sh
+AQUARIUM_PANEL_CHECKS=1 AQUARIUM_PROFILE_LIMIT=20 bash scripts/profile-aquarium.sh
+AQUARIUM_PROFILE_RESULTS=.build/desktop-50.jsonl bash scripts/profile-aquarium.sh
+AQUARIUM_PROFILE_LIMIT=20 AQUARIUM_PROFILE_RESULTS=.build/desktop-20.jsonl bash scripts/profile-aquarium.sh
+```
+
+The harness builds the production surfaces and model with a separate bundle identifier, disposable storage and an isolated pasteboard. Timing runs omit the live shortcut and menu. A capacity override simulates a crowded desktop. The panel tests use real menu actions and send local AppKit events only to the app's own windows. The [50-fish view](evidence/fishing-preview.png) and [copy result](evidence/fishing-panel.png) come from app-owned views rendered with synthetic data.
+
+### Functional evidence
+
+| Check | Observation |
+|---|---|
+| Launch and selection | The [panel run](evidence/desktop-checks.jsonl) verified a non-key, click-through surface configured to join all Spaces. A local click on a frozen fish opened the matching ID. The search field accepted the first character, arrows changed the result, Return copied the body and Esc left the original app in front with pause intact. |
+| Menu and interruption | The native registration conflict left **Fish Now** available. Releasing the conflicting registration restored the shortcut. The menu opened a draft and the released collection. An interruption preserved search and selection. Hiding, showing and changing the decoration during pause kept the fish visible on return. |
+| Density | The [20-button check](evidence/desktop-checks-20.jsonl) searched and copied a record outside the button set. The simulation showed all 50 IDs over 30 exchanges, one replacement at a time. An empty map preserved all IDs. |
+| Routes and recovery | The command-flow suite passed 14 groups including the local lifecycle, atomic-write failure, draft retry, byte preservation, separated targets, obstacle clearance, temporary shelter and shared display edges. Screen layouts and icon coordinates were synthetic. Finder requests were constructed without sending them. |
+| Simulated system signals | An injected full-screen flag blocked fishing through both entry points. A Reduce Motion signal stopped updates. An unavailable Finder reader left search working and exposed the retry action. |
+
+### Desktop timing results
+
+Each long run used three 60-second samples per state with 10 seconds to settle. The app was inactive during sampling. The clock counts calls to the layer update loop. It cannot measure presented frames or compositor hitches. CPU is process time expressed as a percentage of one core. The early [20-slot profile](evidence/desktop-20.jsonl) preceded the final search and artwork refinements. The [50-slot profile](evidence/desktop-50.jsonl) repeats the full run after a shell error on exit from the first attempt. Measurement apps used separate bundles when one was already idle. Both profiles compare the entire data file before and after.
+
+| Surface | Scheduled updates per second | Worst sample p95 | Intervals over 50 ms | Median process CPU |
+|---|---|---|---|---|
+| 50 moving | 29.99–30.01 | 34.17 ms | 0 | 1.00% |
+| 50 paused | 0 | — | 0 | 0.006% |
+| 50-slot aquarium hidden | 0 | — | 0 | 0.004% |
+| 50-slot aquarium covered | 0 | — | 0 | 0.006% |
+| 20 moving, 30 submerged | 29.17–30.00 | 34.14 ms | 3 | 1.26% |
+| 20 paused, 30 submerged | 0 | — | 0 | 0.004% |
+| 20-slot aquarium hidden | 0 | — | 0 | 0.005% |
+
+Both moving profiles met the cadence thresholds. All three long intervals in the denser scenario occurred in one sample, about 0.17% of its intervals. The longest was 600 ms. This isolated stall merits follow-up in Instruments despite meeting the aggregate budget. The first 50-slot session emitted all nine samples and its unchanged-file marker, then the wrapper failed after being edited mid-run. The table uses the independent repeat.
+
+The [separate covered run](evidence/desktop-covered.jsonl) used an opaque, noninteractive test panel over the unpaused aquarium, both below the desktop window level. Lowering the aquarium alone had failed the visibility check and produced no valid sample. With the cover, AppKit reported the surface occluded and all three runs recorded zero updates. To repeat, run `AQUARIUM_PROFILE_SKIP_SEARCH=1 AQUARIUM_PROFILE_PLAN=covered,covered,covered AQUARIUM_PROFILE_RESULTS=.build/desktop-covered.jsonl bash scripts/profile-aquarium.sh`. This isolates occlusion from the menu’s Hide action. Frontmost Terminal use still needs a manual run.
+
+### Fishing latency
+
+The probe opened fishing five times from motion and five from pause. It entered *current branch* and selected *Sample App B* in the model. The panel time runs from calling the fishing action until the initial results callback. The search and detail times each start at the query change and end at the corresponding SwiftUI callback. The detail figure includes search. These times exclude physical hotkey delivery and display presentation.
+
+| Final panel | Exact copies | Median / maximum panel opening | Maximum search | Maximum time to details |
+|---|---|---|---|---|
+| [50 visible](evidence/desktop-search-50.jsonl) | 10/10 | 111.36 / 412.50 ms | 41.12 ms | 57.84 ms |
+| [20 visible](evidence/desktop-search-20.jsonl) | 10/10 | 90.79 / 159.64 ms | 36.36 ms | 50.62 ms |
+
+The first 20-slot run had a 116.71 ms query-to-detail result, exceeding the 100 ms budget. Sorting once per saved snapshot removed repeated work. A [second run](evidence/desktop-20-recheck.jsonl) peaked at 61.91 ms. Rapid filtering also produced an AppKit warning about reentrant table selection. Moving selection into the model and presenting results as a scrollable stack of buttons eliminated the warning in both panel checks. The final search and detail measurements passed in both configurations. Opening the panel itself still warrants attention, particularly with 50 targets.
+
+For these short retrieval checks, add `AQUARIUM_PROFILE_RUNS=1 AQUARIUM_PROFILE_SETTLE=2 AQUARIUM_PROFILE_SECONDS=5` to the corresponding profile command. Use their ten retrieval events to compare interaction timing. The cadence table uses only the long samples.
+
+### Remaining manual verification
+
+Use a regular and a full-screen Terminal, real Spaces and two extended displays with mixed scaling. Check shortcut delivery and keyboard return, dragging icons through the desktop surface, Dock relocation and auto-hide, Finder consent, revocation, icon movement and stacks. Repeat with VoiceOver and the system Reduce Motion preference. Check physical display removal mid-edit, macOS 14, the Xcode scheme, and frame presentation in Instruments. These checks remain open even where synthetic signals and coordinates passed.
+
 ## Animation protocol · 50 fish
+
+The following protocol applied to the original M3 window. The desktop build now uses the [desktop procedure](#desktop-verification) above.
 
 1. **Fix the conditions.** Use the same test Mac, profile build, fixture, display refresh rate, and a reference window of 1,000 by 700 points. Record the Mac model and chip, macOS and Xcode builds, commit, animation cadence setting, window size, and ornament state. Leave the ornament enabled for the recorded runs. Use a narrower window for the separate selection and clipping check.
 2. **Measure idle behavior.** Record three 60-second runs for each mode with 10 seconds to settle before recording. Use the aquarium visible and moving, visible with **Pause Motion**, and the app hidden. Keep search, selection, and fixture constant. Capture animation update count and average process CPU usage for each run, plus the count and total duration of frame hitches where available. Label any timing based on timeline updates as update cadence. Inspect expensive SwiftUI updates or main-thread work in Instruments. [Apple · SwiftUI performance](https://developer.apple.com/documentation/xcode/understanding-and-improving-swiftui-performance), [Apple · Detecting animation hitches](https://developer.apple.com/documentation/xcode/improving-app-responsiveness/)
@@ -46,6 +138,33 @@ For T-02, use a command body containing tabs, blank lines, trailing spaces, a fi
 4. **Check transitions.** Pause and resume mid-swim, then hide and show the app. Confirm that the fish resume from where they stopped and that selection still opens the correct fish. With Reduce Motion enabled, save and release a fish to check that those changes are immediate. Start these functional checks from a fresh copy of the fixture.
 
 Pass the functional check when each retrieval selects and copies the right fish, moving fish and results share the same details, and paused and hidden runs show zero recurring swim updates after settling. Motion during an idle run leaves the fish file unchanged. After the first traces, record the acceptable hitch and interaction-latency budget for the reference Mac. Repeat the same runs against that budget before closing M3. Keep these engineering timings alongside the build record. The [product experiment](02-product.md#product-success-criteria) measures how people perform the task.
+
+### M3 performance budget
+
+Use the 30 Hz target as the reference cadence. The short baseline on Apple M3 Pro measured 29.91 scheduled updates per second, a 34.61 ms p95 update interval, and no intervals above 50 ms. The five moving lookups finished search and detail appearance within 39 ms each.
+
+For the longer reference run, require at least 27 updates per second while moving, a p95 update interval at or below 45 ms, and at most 1% of intervals above 50 ms. Require each search update and detail appearance to finish within 100 ms, correct copy on every attempt, and zero recurring updates while paused or hidden. Use these as development-machine thresholds. Timeline intervals measure scheduling cadence. Frame presentation and compositor hitches require a separate Instruments trace.
+
+### M3 verification · 50 fish
+
+On 2026-12-29, the optimized profile build ran on a MacBook Pro (Mac15,6) with Apple M3 Pro, macOS 27.3.1 (26C91), Swift 6.3.3, and macOS SDK 26.5. The reference window was 1,000 × 700 points with the ASCII ornament enabled. The display reported a maximum of 120 Hz. Each reference sample used a 10-second settling period and recorded for at least 60 seconds.
+
+| Mode | Valid reference samples | SwiftUI updates per second | p95 update interval | Median process CPU as a share of one core |
+|---|---|---|---|---|
+| Moving | 3 | 29.99–30.00 | 34.79–36.18 ms | 39.44% |
+| Paused | 2 | 0 | — | 0.002% |
+| Hidden | 1 | 0 | — | 0.003% |
+
+The three moving samples had zero update intervals above 50 ms. The maximum observed interval was 42.38 ms. The reference samples met the cadence budget and stopped-motion criterion. The initial run's second moving sample was excluded after the profile window failed to regain focus following an automatic unhide. The second launch collected visible samples before hiding the window and verified focus at the start and end of each sample. It ended when the final paused sample failed the window-state check. The [raw measurements](evidence/aquarium-50-profile.jsonl) include those runs and the shorter baseline.
+
+| Prototype retrieval | Exact copies | Search update median / slowest | Detail appearance median / slowest |
+|---|---|---|---|
+| Moving | 5 of 5 | 14.46 / 30.29 ms | 22.85 / 38.35 ms |
+| Paused | 5 of 5 | 14.05 / 14.44 ms | 22.71 / 23.38 ms |
+
+The retrieval run changed the search and project filter programmatically, waited for the corresponding SwiftUI updates, and checked the copied UTF-8 bytes on an isolated pasteboard. The fish file remained byte-for-byte unchanged. The regression suite verified that each of the 50 fish resolves to its own details, that pause preserves elapsed time, and that hit targets remain separate and inside the tank at both 750 × 410 and 422 × 220 points. Rendering the actual SwiftUI tank with the ornament enabled and disabled confirmed the two visual states. [Preview of the paused tank with the ASCII ornament](evidence/aquarium-50.png)
+
+The historical window run ended one paused and two hidden samples short of its protocol. Native pointer and keyboard walkthroughs, VoiceOver, and compositor measurements are pending. The desktop inspection timed out, and the final profile rerun could not reopen a desktop window. These results describe the measured timeline and instrumented retrieval flow on this machine.
 
 ## Process-interruption protocol
 
@@ -63,4 +182,4 @@ Record each run's date, commit, test ID, environment, fixture, and result. Inclu
 
 ## Current limitations
 
-The build setup, timings, platform compatibility, and recovery results are pending. The 50-fish baseline will describe the recorded hardware and fixture. Verify the proposed minimum OS before publishing compatibility and record the profile machine alongside performance claims.
+Testing at the minimum macOS target remains pending. See [desktop verification](#desktop-verification) for the limits of the current evidence. The earlier window results describe a separate implementation.

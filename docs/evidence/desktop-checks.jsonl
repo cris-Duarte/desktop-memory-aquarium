@@ -1,0 +1,8 @@
+{"drawnSlots":50,"event":"setup","fish":50,"ornament":1,"os":"Version 27.3.1 (Build 26C91)","reduceMotion":false,"requestedUpdateHz":30,"samplePlan":[],"sampleSeconds":60,"screens":["{{0, 52}, {1512, 897}}"],"settleSeconds":10}
+{"clickThrough":true,"event":"desktop","surfaces":1}
+{"conflictHandled":true,"event":"shortcut","registrationRecovered":true}
+{"buttons":50,"event":"pointer","matchingDetails":true}
+{"copiedExactText":true,"event":"fishing","keyboard":true,"overlays":1,"pausePreserved":true}
+{"event":"menu","hideAndShow":true,"released":true,"resumeDraft":true,"resumeSearch":true}
+{"event":"simulated","finderFallback":true,"fullScreenBlocked":true,"reduceMotionStopped":true}
+{"event":"complete","fixtureUnchanged":true}

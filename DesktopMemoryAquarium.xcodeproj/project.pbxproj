@@ -1,0 +1,231 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000021 /* AquariumModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* AquariumModel.swift */; };
+		A10000000000000000000022 /* AquariumView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000012 /* AquariumView.swift */; };
+		A10000000000000000000023 /* DesktopMemoryAquariumApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000013 /* DesktopMemoryAquariumApp.swift */; };
+		A10000000000000000000024 /* Fish.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000014 /* Fish.swift */; };
+		A10000000000000000000025 /* FishClipboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000015 /* FishClipboard.swift */; };
+		A10000000000000000000026 /* FishEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000016 /* FishEditor.swift */; };
+		A10000000000000000000027 /* FishRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000017 /* FishRepository.swift */; };
+		A10000000000000000000028 /* AquariumMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000019 /* AquariumMotion.swift */; };
+		A10000000000000000000029 /* AquariumTank.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001A /* AquariumTank.swift */; };
+		A1000000000000000000002B /* DesktopServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001C /* DesktopServices.swift */; };
+		A1000000000000000000002A /* DesktopAquarium.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001B /* DesktopAquarium.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A10000000000000000000010 /* Desktop Memory Aquarium.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = "Desktop Memory Aquarium.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000011 /* AquariumModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquariumModel.swift; sourceTree = "<group>"; };
+		A10000000000000000000012 /* AquariumView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquariumView.swift; sourceTree = "<group>"; };
+		A10000000000000000000013 /* DesktopMemoryAquariumApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopMemoryAquariumApp.swift; sourceTree = "<group>"; };
+		A10000000000000000000014 /* Fish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fish.swift; sourceTree = "<group>"; };
+		A10000000000000000000015 /* FishClipboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FishClipboard.swift; sourceTree = "<group>"; };
+		A10000000000000000000016 /* FishEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FishEditor.swift; sourceTree = "<group>"; };
+		A10000000000000000000017 /* FishRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FishRepository.swift; sourceTree = "<group>"; };
+		A10000000000000000000018 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000019 /* AquariumMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquariumMotion.swift; sourceTree = "<group>"; };
+		A1000000000000000000001A /* AquariumTank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquariumTank.swift; sourceTree = "<group>"; };
+		A1000000000000000000001C /* DesktopServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopServices.swift; sourceTree = "<group>"; };
+		A1000000000000000000001B /* DesktopAquarium.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopAquarium.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A10000000000000000000007 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A10000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000003 /* DesktopMemoryAquarium */,
+				A10000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10000000000000000000003 /* DesktopMemoryAquarium */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000013 /* DesktopMemoryAquariumApp.swift */,
+				A10000000000000000000011 /* AquariumModel.swift */,
+				A10000000000000000000019 /* AquariumMotion.swift */,
+				A1000000000000000000001A /* AquariumTank.swift */,
+				A1000000000000000000001C /* DesktopServices.swift */,
+				A1000000000000000000001B /* DesktopAquarium.swift */,
+				A10000000000000000000012 /* AquariumView.swift */,
+				A10000000000000000000014 /* Fish.swift */,
+				A10000000000000000000015 /* FishClipboard.swift */,
+				A10000000000000000000016 /* FishEditor.swift */,
+				A10000000000000000000017 /* FishRepository.swift */,
+				A10000000000000000000018 /* Info.plist */,
+			);
+			path = DesktopMemoryAquarium;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (A10000000000000000000010 /* Desktop Memory Aquarium.app */,);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A10000000000000000000005 /* Desktop Memory Aquarium */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000032 /* Build configuration list for PBXNativeTarget */;
+			buildPhases = (
+				A10000000000000000000006 /* Sources */,
+				A10000000000000000000007 /* Frameworks */,
+				A10000000000000000000008 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = "Desktop Memory Aquarium";
+			productName = "Desktop Memory Aquarium";
+			productReference = A10000000000000000000010 /* Desktop Memory Aquarium.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A10000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = A10000000000000000000031 /* Build configuration list for PBXProject */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = A10000000000000000000002;
+			productRefGroup = A10000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A10000000000000000000005 /* Desktop Memory Aquarium */,);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A10000000000000000000008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A10000000000000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000021 /* AquariumModel.swift in Sources */,
+				A10000000000000000000022 /* AquariumView.swift in Sources */,
+				A10000000000000000000023 /* DesktopMemoryAquariumApp.swift in Sources */,
+				A10000000000000000000024 /* Fish.swift in Sources */,
+				A10000000000000000000025 /* FishClipboard.swift in Sources */,
+				A10000000000000000000026 /* FishEditor.swift in Sources */,
+				A10000000000000000000027 /* FishRepository.swift in Sources */,
+				A10000000000000000000028 /* AquariumMotion.swift in Sources */,
+				A10000000000000000000029 /* AquariumTank.swift in Sources */,
+				A1000000000000000000002B /* DesktopServices.swift in Sources */,
+				A1000000000000000000002A /* DesktopAquarium.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A10000000000000000000033 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A10000000000000000000034 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		A10000000000000000000035 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DesktopMemoryAquarium/Aquarium.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				EXECUTABLE_NAME = DesktopMemoryAquarium;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DesktopMemoryAquarium/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.crisduarte.desktopmemoryaquarium;
+				PRODUCT_MODULE_NAME = DesktopMemoryAquarium;
+				PRODUCT_NAME = "Desktop Memory Aquarium";
+			};
+			name = Debug;
+		};
+		A10000000000000000000036 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DesktopMemoryAquarium/Aquarium.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				EXECUTABLE_NAME = DesktopMemoryAquarium;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DesktopMemoryAquarium/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.crisduarte.desktopmemoryaquarium;
+				PRODUCT_MODULE_NAME = DesktopMemoryAquarium;
+				PRODUCT_NAME = "Desktop Memory Aquarium";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A10000000000000000000031 /* Build configuration list for PBXProject */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000033 /* Debug */,
+				A10000000000000000000034 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000032 /* Build configuration list for PBXNativeTarget */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000035 /* Debug */,
+				A10000000000000000000036 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = A10000000000000000000001 /* Project object */;
+}

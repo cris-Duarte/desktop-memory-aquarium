@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "fish": [
+    {
+      "id": "d6244912-9fa0-5fa0-a027-a58f581fc878",
+      "title": "Check current branch",
+      "body": "git branch --show-current\n",
+      "category": "command",
+      "project": "Sample App A"
+    },
+    {
+      "id": "f8b79b6f-5373-5624-9c60-e810fbd3366a",
+      "title": "Build release archive",
+      "body": "Synthetic command text 2.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App A"
+    },
+    {
+      "id": "6e07f368-324d-525b-bbc2-033892cf6141",
+      "title": "Show ignored files",
+      "body": "Synthetic command text 3.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App B"
+    },
+    {
+      "id": "cf939aa2-db38-56d4-b880-d0a379cf2101",
+      "title": "List listening ports",
+      "body": "Synthetic command text 4.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App B"
+    },
+    {
+      "id": "6cb69551-781f-565d-ac2e-74408e4477ed",
+      "title": "Inspect commit history",
+      "body": "Synthetic command text 5.\nSecond line for a stable fixture.\n",
+      "category": "command"
+    },
+    {
+      "id": "58e1cdc9-de59-5893-83ea-fc92edd81131",
+      "title": "Compare working tree",
+      "body": "Synthetic command text 6.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App A"
+    },
+    {
+      "id": "ec0f2e7a-9330-51c5-8f50-21da8a036160",
+      "title": "Print SDK path",
+      "body": "Synthetic command text 7.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App A"
+    },
+    {
+      "id": "9bf3a1ad-f5af-5d5c-95ee-6bb4a54fe19b",
+      "title": "Update dependencies",
+      "body": "Synthetic command text 8.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App B"
+    },
+    {
+      "id": "c9287034-b1d7-5036-81ce-2b3647276ca2",
+      "title": "Check disk usage",
+      "body": "Synthetic command text 9.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App B"
+    },
+    {
+      "id": "23210962-9259-5785-be52-518d16097b31",
+      "title": "Ver último cambio",
+      "body": "Synthetic command text 10.\nSecond line for a stable fixture.\n",
+      "category": "command"
+    },
+    {
+      "id": "1629ba52-dc3a-5b64-9c87-e60b8aceaa3e",
+      "title": "Check current branch",
+      "body": "\tgit status --short --branch  \n\n# Sample App B · café 🐟\n",
+      "category": "command",
+      "project": "Sample App B"
+    },
+    {
+      "id": "22d5d139-28b7-536a-b143-9875223b162d",
+      "title": "Show staged changes",
+      "body": "Synthetic command text 12.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App A"
+    },
+    {
+      "id": "d5964195-1b3c-560e-8857-e395732e802d",
+      "title": "Print toolchain version",
+      "body": "Synthetic command text 13.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App A"
+    },
+    {
+      "id": "afecda37-cb96-52f2-9569-e956f9770b6d",
+      "title": "Find checked-out branches",
+      "body": "Synthetic command text 14.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App B"
+    },
+    {
+      "id": "ef0489a1-5381-5397-a716-c0c0e7821579",
+      "title": "Open the project",
+      "body": "Synthetic command text 15.\nSecond line for a stable fixture.\n",
+      "category": "command"
+    },
+    {
+      "id": "b670fd19-8f03-5314-a99d-048a053d8bf4",
+      "title": "Check local status",
+      "body": "Synthetic command text 16.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App A"
+    },
+    {
+      "id": "0edecbea-e9ab-582c-b4d8-e52453ede2bc",
+      "title": "List test targets",
+      "body": "Synthetic command text 17.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App A"
+    },
+    {
+      "id": "0c2b32ed-abbc-5e36-9a85-4f68d677e97d",
+      "title": "Show tags",
+      "body": "Synthetic command text 18.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App B"
+    },
+    {
+      "id": "8b2736ba-1631-50cf-a90c-90fccf875346",
+      "title": "Format working tree",
+      "body": "Synthetic command text 19.\nSecond line for a stable fixture.\n",
+      "category": "command",
+      "project": "Sample App B"
+    },
+    {
+      "id": "24939e36-70ca-5bbb-8686-7294d23db764",
+      "title": "Command with a deliberately long title for testing truncation",
+      "body": "Synthetic command text 20.\nSecond line for a stable fixture.\n",
+      "category": "command"
+    },
+    {
+      "id": "259ad004-a167-5381-b9ba-6d6aa3f72adc",
+      "title": "Review notes",
+      "body": "Synthetic reminder text 21.\nSecond line for a stable fixture.\n",
+      "category": "reminder",
+      "project": "Sample App A"
+    },
+    {
+      "id": "632edd76-856f-510c-8ef5-3ec68b6af876",
+      "title": "Renovar certificado",
+      "body": "Synthetic reminder text 22.\nSecond line for a stable fixture.\n",
+      "category": "reminder",
+      "project": "Sample App A"
+    },
+    {
+      "id": "477ca4c6-b1e1-578b-8316-14c34de91c2c",
+      "title": "Check inbox",
+      "body": "Synthetic reminder text 23.\nSecond line for a stable fixture.\n",
+      "category": "reminder",
+      "project": "Sample App B"
+    },
+    {
+      "id": "2c5a6d39-7218-5196-92fc-d468fa91a3bb",
+      "title": "Read release notes",
+      "body": "Synthetic reminder text 24.\nSecond line for a stable fixture.\n",
+      "category": "reminder",
+      "project": "Sample App B"
+    },
+    {
+      "id": "7c86d712-c267-5a1f-8d20-7d3e6beed4da",
+      "title": "Take a break",
+      "body": "Synthetic reminder text 25.\nSecond line for a stable fixture.\n",
+      "category": "reminder"
+    },
+    {
+      "id": "54314691-93ed-554d-bc53-5537f39d61ba",
+      "title": "Confirm meeting time",
+      "body": "Synthetic reminder text 26.\nSecond line for a stable fixture.\n",
+      "category": "reminder",
+      "project": "Sample App A"
+    },
+    {
+      "id": "4d5046e3-f185-5351-b7a7-2005933bb2ae",
+      "title": "Water plants",
+      "body": "Synthetic reminder text 27.\nSecond line for a stable fixture.\n",
+      "category": "reminder",
+      "project": "Sample App A"
+    },
+    {
+      "id": "8af8386e-d7c2-5d8b-af06-aac70ba84bc0",
+      "title": "Send feedback",
+      "body": "Synthetic reminder text 28.\nSecond line for a stable fixture.\n",
+      "category": "reminder",
+      "project": "Sample App B"
+    },
+    {
+      "id": "cfb84a7c-ddc9-5096-9082-20c1f83737db",
+      "title": "Review open issues",
+      "body": "Synthetic reminder text 29.\nSecond line for a stable fixture.\n",
+      "category": "reminder",
+      "project": "Sample App B"
+    },
+    {
+      "id": "a5d4933f-dd18-5e8a-8347-33aae820fb2c",
+      "title": "Revisit the baseline",
+      "body": "Synthetic reminder text 30.\nSecond line for a stable fixture.\n",
+      "category": "reminder"
+    },
+    {
+      "id": "8c276f6d-b4a6-57e2-aa31-24859e1d93b5",
+      "title": "Write test cases",
+      "body": "Synthetic task text 31.\nSecond line for a stable fixture.\n",
+      "category": "task",
+      "project": "Sample App A"
+    },
+    {
+      "id": "cd0c8e9b-2095-5fd7-8274-b37fbf808204",
+      "title": "Actualizar documentación",
+      "body": "Synthetic task text 32.\nSecond line for a stable fixture.\n",
+      "category": "task",
+      "project": "Sample App A"
+    },
+    {
+      "id": "7fe2bf7f-87b7-5e05-9210-9d6f27e604a2",
+      "title": "Measure launch time",
+      "body": "Synthetic task text 33.\nSecond line for a stable fixture.\n",
+      "category": "task",
+      "project": "Sample App B"
+    },
+    {
+      "id": "bf1b21fa-6222-550e-9d5e-58371c837030",
+      "title": "Review colors",
+      "body": "Synthetic task text 34.\nSecond line for a stable fixture.\n",
+      "category": "task",
+      "project": "Sample App B"
+    },
+    {
+      "id": "b5c75aef-1773-5255-bdd3-e83316a7a107",
+      "title": "Check keyboard shortcuts",
+      "body": "Synthetic task text 35.\nSecond line for a stable fixture.\n",
+      "category": "task"
+    },
+    {
+      "id": "48401433-aef4-50f3-9bb1-048202ffac7b",
+      "title": "Sort synthetic samples",
+      "body": "Synthetic task text 36.\nSecond line for a stable fixture.\n",
+      "category": "task",
+      "project": "Sample App A"
+    },
+    {
+      "id": "16064579-6e99-5fe8-872e-2af2894ca236",
+      "title": "Try narrow window",
+      "body": "Synthetic task text 37.\nSecond line for a stable fixture.\n",
+      "category": "task",
+      "project": "Sample App A"
+    },
+    {
+      "id": "7758cef0-3457-5895-85ab-a7b70efb9273",
+      "title": "Record results",
+      "body": "Synthetic task text 38.\nSecond line for a stable fixture.\n",
+      "category": "task",
+      "project": "Sample App B"
+    },
+    {
+      "id": "45f3f694-30c2-57d5-9973-7fd2a03dd42d",
+      "title": "Review accessibility",
+      "body": "Synthetic task text 39.\nSecond line for a stable fixture.\n",
+      "category": "task",
+      "project": "Sample App B"
+    },
+    {
+      "id": "b4c66e42-77cd-5601-9be9-c40ef2f46bdc",
+      "title": "مراجعة نتائج الاختبار",
+      "body": "Synthetic task text 40.\nSecond line for a stable fixture.\n",
+      "category": "task"
+    },
+    {
+      "id": "b1996792-8fce-5931-9cc6-c866b6bedd35",
+      "title": "A calmer tank",
+      "body": "Synthetic idea text 41.\nSecond line for a stable fixture.\n",
+      "category": "idea",
+      "project": "Sample App A"
+    },
+    {
+      "id": "eb24f9b9-6b4f-5dec-a4ec-b68ff3c5ca26",
+      "title": "🐟 Fish silhouettes",
+      "body": "Synthetic idea text 42.\nSecond line for a stable fixture.\n",
+      "category": "idea",
+      "project": "Sample App A"
+    },
+    {
+      "id": "a5cc9c72-6365-59b6-a9e7-4fee4394f962",
+      "title": "Color by category",
+      "body": "Synthetic idea text 43.\nSecond line for a stable fixture.\n",
+      "category": "idea",
+      "project": "Sample App B"
+    },
+    {
+      "id": "9ed1ab6e-4b89-55c3-8866-37402bc663f5",
+      "title": "A reef of text",
+      "body": "Synthetic idea text 44.\nSecond line for a stable fixture.\n",
+      "category": "idea",
+      "project": "Sample App B"
+    },
+    {
+      "id": "9d38ffa6-edb8-5204-9dd6-8e2aa5105d48",
+      "title": "Corrección de estilo",
+      "body": "Synthetic idea text 45.\nSecond line for a stable fixture.\n",
+      "category": "idea"
+    },
+    {
+      "id": "16dae9b2-b414-5dea-87eb-1d01df26e335",
+      "title": "A midnight palette",
+      "body": "Synthetic idea text 46.\nSecond line for a stable fixture.\n",
+      "category": "idea",
+      "project": "Sample App A"
+    },
+    {
+      "id": "07d4e83e-53cf-534d-99e9-65d1e6b7ee19",
+      "title": "Plain-text decorations",
+      "body": "Synthetic idea text 47.\nSecond line for a stable fixture.\n",
+      "category": "idea",
+      "project": "Sample App A"
+    },
+    {
+      "id": "91ae9df8-6b55-568e-b41b-a489828843c4",
+      "title": "Project grouping",
+      "body": "Synthetic idea text 48.\nSecond line for a stable fixture.\n",
+      "category": "idea",
+      "project": "Sample App B"
+    },
+    {
+      "id": "53af1344-d4de-5f23-9f9a-7564e9197574",
+      "title": "Find by a familiar word",
+      "body": "Synthetic idea text 49.\nSecond line for a stable fixture.\n",
+      "category": "idea",
+      "project": "Sample App B"
+    },
+    {
+      "id": "09e7a8b0-e120-5bde-9e03-79bd784a85d5",
+      "title": "Sketch a new ornament",
+      "body": "Synthetic idea text 50.\nSecond line for a stable fixture.\n",
+      "category": "idea"
+    }
+  ]
+}

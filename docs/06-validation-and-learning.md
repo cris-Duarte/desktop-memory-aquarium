@@ -1,7 +1,9 @@
 # 06 · Outcomes, validation and learning
 
-**Last reviewed** · 2026-12-29  
-**Stage** · Planned, pre-implementation  
+**Last reviewed** · 2026-12-30
+
+**Stage** · Personal validation pending
+
 **Primary user** · Project owner
 
 ## Validation question
@@ -19,6 +21,8 @@ My day-to-day workflow is the basis for the MVP decision. Feedback from other Ma
 | E-03 · MVP in daily work | Use the app for one comparable workweek on my usual Mac. At the start, record the small set of familiar commands I choose to save. Log each eligible episode, including times I go straight to my usual tools. Flag whether the fish was saved before the search and capture which tool eventually resolved it. | Compare with E-01 using similar tasks. Identify voluntary reuse, missing fish, and friction from search, tagging, or motion. |
 
 An **eligible episode** begins when I need an exact command I have used before and have to look it up. Start timing when I begin the lookup and stop when the correct command is ready to use or I abandon the search. Count a switch from the aquarium to shell history or notes as part of the same episode. Record elapsed seconds when measured and mark untimed or interrupted episodes. Keep those episodes in the outcome counts.
+
+In E-03, record whether I used the menu or shortcut, a fish or the result list, and whether I could return directly to Terminal. Note screen sharing, full-screen work, distracting movement and occasions when I paused or hid the aquarium. Keep the log local and omit desktop names, icon locations and command bodies. The [synthetic engineering runs](04-delivery-and-quality.md#desktop-verification) do not count as personal recall episodes.
 
 For E-02, time from reading the prompt to finding the correct text ready to copy. Record the selection path, retries, and any unfinished tasks.
 

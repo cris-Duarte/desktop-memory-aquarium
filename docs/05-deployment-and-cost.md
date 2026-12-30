@@ -1,7 +1,8 @@
 # 05 · Deployment, operations and costs
 
-**Last reviewed** · 2026-12-29  
-**Status** · Planned, pre-implementation
+**Last reviewed** · 2026-12-30
+
+**Status** · Local build available. GitHub distribution is pending.
 
 ## Deployment overview
 
@@ -30,13 +31,14 @@ Developer ID signing requires access to an Apple Developer Program team and an a
 |---|---|
 | Package and provenance | The download matches `SHA256SUMS.txt`. The DMG and app signatures verify, the DMG has a valid stapled ticket, and the tag resolves to the tested commit. Record the artifact digest and notarization result. |
 | Fresh install | On a clean macOS test environment, open the browser-downloaded DMG, drag the app to Applications, and open it with Gatekeeper enabled. Verify the normal first-launch flow, save a synthetic command, quit, reopen, and copy it. Test the oldest macOS version claimed in the notes. [Apple · Test a direct distribution](https://developer.apple.com/documentation/xcode/packaging-mac-software-for-distribution#Test-your-distributed-product) |
+| Desktop and Finder permissions | Verify the menu bar fish appears without a main window or Dock icon. Check `LSUIElement`, the Finder usage message and the signed `com.apple.security.automation.apple-events` entitlement. On a clean account, check that Automation is requested only after opting in. Test allowing, declining, revoking and retrying. Copying must work in each case. |
 | Offline first launch | In a clean test environment, disconnect after download and before opening the disk image. Repeat the standard install and launch with the stapled ticket. Record the OS and result. [Apple · Staple the notarization ticket](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow#Staple-the-ticket-to-your-distribution) |
 | Upgrade | On updates after the first release, create active and released fish with the previous public build. Quit, replace the app in Applications, and reopen. Verify that the existing fish, tags, and exact command text remain available. |
 | Public download | After publishing, verify the visible release notes and asset download in a signed-out browser session and compare the downloaded digest with the one recorded for the candidate. |
 
 ## Installation, updates, and support
 
-Users download the DMG from the release's **Assets**, open it, drag the app to Applications, and launch the installed copy from Finder. To update, quit the running app and replace the bundle in Applications with the copy from the newer DMG.
+Users download the DMG from the release's **Assets**, open it, drag the app to Applications, and launch the installed copy from Finder. Open **Fish Now** from the menu bar fish or use **⌃⌘P** on a desktop. To update, quit from the fish menu and replace the bundle in Applications with the copy from the newer DMG.
 
 Use [GitHub Issues](https://github.com/cris-Duarte/desktop-memory-aquarium/issues) for reports. Ask for the release version, macOS version, chip, exact error, and steps to reproduce with synthetic fish. If a user reports a Gatekeeper rejection or a checksum mismatch, reproduce it using the published download and inspect the signature, ticket, and uploaded digest. Publish a verified patch with a new tag if the binary needs replacement.
 
