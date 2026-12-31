@@ -10,6 +10,7 @@ struct AquariumView: View {
 
     @Bindable var model: AquariumModel
     var close: () -> Void
+    var copy: () -> Void
     var onResults: (([Fish.ID]) -> Void)?
     var onDetails: ((Fish.ID) -> Void)?
     @FocusState private var searchFocused: Bool
@@ -246,7 +247,7 @@ struct AquariumView: View {
     }
 
     private func fishDetail(_ fish: Fish) -> some View {
-        FishDetail(fish: fish, isSaving: model.isSaving, copy: model.copySelection, edit: { model.editingFish = fish }) { action in
+        FishDetail(fish: fish, isSaving: model.isSaving, copy: copy, edit: { model.editingFish = fish }) { action in
             if action == .deletePermanently {
                 deletionCandidate = fish
                 confirmDeletion = true

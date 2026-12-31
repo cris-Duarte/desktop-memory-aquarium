@@ -49,10 +49,23 @@ final class AquariumModel {
     private(set) var copyRevision = 0
     @ObservationIgnored var copyText: (String) -> Bool = { FishClipboard.copy($0) }
 
-    func copySelection() {
-        guard let fish = selectedFish, editingFish == nil else { return }
-        copySuccess = copyText(fish.body)
+    @discardableResult
+    func copySelection() -> Bool? {
+        guard let fish = selectedFish, editingFish == nil, !isSaving else { return nil }
+        return copy(fish)
+    }
+
+    func copyActiveFish(_ id: Fish.ID) -> Bool? {
+        guard editingFish == nil, !isSaving,
+              let fish = fish.first(where: { $0.id == id && $0.releasedAt == nil }) else { return nil }
+        return copy(fish)
+    }
+
+    private func copy(_ fish: Fish) -> Bool {
+        let success = copyText(fish.body)
+        copySuccess = success
         copyRevision += 1
+        return success
     }
 
     func moveSelection(by delta: Int) {

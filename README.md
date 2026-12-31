@@ -21,14 +21,14 @@ Look for the fish in the macOS menu bar. The app starts without a Dock icon or a
 
 1. Choose **New Fish…**, enter a title like *Current branch* and a command like `git branch --show-current`, then select **Save Fish**. Press **Esc** to leave fishing.
 2. Choose **Quit Desktop Memory Aquarium** from the menu, reopen the app, then press **⌃⌘P** or choose **Fish Now** on a regular desktop. The menu lets you change or disable the shortcut. Fishing is disabled in full-screen apps.
-3. Click a stationary fish, or type in search and use **↑** and **↓**. Filter by category or project to tell similar titles apart. **Return** in search or **Copy Text** copies the selected body. **Esc** dismisses fishing. Paste the command yourself when ready.
+3. Click a stationary fish to copy its text and exit fishing. Type in search and use **↑** and **↓** to find and inspect any fish, including submerged fish. Filter by category or project to tell similar titles apart. **Return** and **Copy Text** also copy and exit. Press **Esc** to dismiss fishing.
 4. Use **Edit** or **Release Fish** in the details. Open **Released Fish** to restore a fish or confirm permanent deletion. Changes appear after the file is saved. A failed operation can be retried.
 
 ## Desktop behavior and privacy
 
-The aquarium passes clicks through to Finder. Extended displays share one collection. When space is tight, fish take turns on the surface. Search still covers all active fish. **Pause Motion**, **Hide Aquarium** and **ASCII Decoration** live in the menu. The app also respects Reduce Motion.
+Fish change direction, move their tails and fins, and keep their titles horizontal. Extended displays share one collection. When space is tight, fish take turns on the surface. Search still covers all active fish. **Pause Motion** and Reduce Motion stop the entire swim animation. **Hide Aquarium** and **ASCII Decoration** live in the menu.
 
-Fish follow the visible Dock edge. To add folder shelters and steer around files, enable **Use Finder Icons…**. This asks for macOS Automation access to Finder. The app requests icon coordinates only and keeps them in memory. Declining leaves search, storage and ordinary swimming available. After granting access in System Settings, choose **Retry Finder Access** if needed.
+Fish follow the visible Dock edge. Choose **Use Finder Icons for Desktop Copy…** to enable desktop copy, folder shelters and steering around files. macOS asks for Automation access to Finder. The app uses only icon coordinates to keep clicks on icons and drags in empty space working as usual. Click the title of an exposed fish to copy it. Fishing remains available if desktop copy cannot get the icon positions. After granting access in System Settings, choose **Retry Finder Access** if needed.
 
 Fish are stored as plain text in `~/Library/Application Support/com.crisduarte.desktopmemoryaquarium/aquarium.json`. Keep secrets out of the collection. Titles appear on the desktop, so hide the aquarium before sharing your screen.
 

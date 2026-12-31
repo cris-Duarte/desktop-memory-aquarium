@@ -42,8 +42,9 @@ The approved desktop integration extends the M3 experience before M4. Keep the o
 
 | Scenario | Evidence required |
 |---|---|
-| Launch and Spaces | No conventional app window. Change Spaces, type in Terminal and start a Finder selection on a fish. The desktop remains interactive and visible fish keep swimming. |
-| Fishing | Activate from the menu and shortcut. Check focus, first character, arrows, exact copy, Esc, occupied shortcut, keyboard-only controls and VoiceOver. Pause and Reduce Motion survive fishing. Full-screen Terminal blocks fishing without switching desktops. Maximizing a regular window still allows fishing. |
+| Launch and Spaces | No conventional app window. Change between two Spaces and click a visible fish to copy it. Click and drag in empty water, on Finder icons and in another app's window. Verify the desktop click preserves keyboard focus and higher windows receive input as usual. |
+| Fishing | Activate from the menu and shortcut. Check focus, first character, arrows, exact copy and panel dismissal after a successful copy by fish click, Return and Copy Text. Simulate a pasteboard error and verify the panel stays open for retry. Check Esc, an occupied shortcut, keyboard-only controls and VoiceOver. |
+| Turning and fin motion | Watch 50 fish swim diagonally and turn gradually with visible fin and tail movement. Titles stay horizontal and silhouettes clear obstacles, other fish and disconnected display edges. Pause, fishing and Reduce Motion stop fin and tail movement. |
 | Real scenery | Test bottom, left, right and auto-hidden Dock. Move a folder, remove it mid-visit, group icons, open files, drag a document between two narrow obstacles, deny and revoke Finder access. No invisible click traps. |
 | Displays | Change scale, offset and arrangement. Follow a single ID across a shared edge. Disconnect a screen during fishing, editing and failed save. Retain the query, selection and draft. Check separate Spaces and mirrored displays. |
 | Depth | With 50 active fish and 20 places, see all 50 IDs after 30 replacements. Freeze just before and after a swap. Verify the selected identity, search and copy a submerged command. With no space, all 50 remain searchable. |
@@ -124,9 +125,33 @@ The first 20-slot run had a 116.71 ms query-to-detail result, exceeding the 100 
 
 For these short retrieval checks, add `AQUARIUM_PROFILE_RUNS=1 AQUARIUM_PROFILE_SETTLE=2 AQUARIUM_PROFILE_SECONDS=5` to the corresponding profile command. Use their ten retrieval events to compare interaction timing. The cadence table uses only the long samples.
 
+### Live desktop walkthrough
+
+On 2026-12-30, a separate demo bundle ran on the project owner's Mac with macOS 27.3.1 and all 50 fixture records in a temporary store. The Mac had one 1512 × 982 point display with a 52-point bottom Dock inset. All fixture records were preserved after a test fish was added.
+
+| Check | Observation |
+|---|---|
+| Bottom Dock | The owner saw fish swimming beside the real Dock. Running the production motion logic for 60 simulated seconds with the Mac's current screen geometry confirmed that three fish swam parallel to the reef and then turned away. Fish stayed out of the Dock inset. |
+| Desktop Spaces | The owner saw the aquarium in two ordinary Spaces. A window-server check also found the demo's surface at the configured desktop layer. |
+| Finder shelters | The owner granted Finder Automation access in the demo and found the behavior hard to distinguish from ordinary swimming. The product decision is to keep the existing shelter dynamics. |
+
+### Desktop copy and swimming refinements
+
+On 2026-12-30, the native Finder read succeeded after consent on macOS 27.3.1. The check read only icon geometry. WindowServer routed background clicks to Finder below the icon level and routed a title click to its small AppKit window above that level when the foreground window was excluded from the hit check. Empty water stayed click-through, and a normal window covering a fish kept priority.
+
+The [desktop check](evidence/copy-and-swim-controls.jsonl) used simulated geometry with real AppKit windows and an isolated pasteboard. It sent down and up events to the app's windows and copied the two same-title commands by UUID. A drag produced no copy. An earlier run repeated the exact copies before and after a real Space change while paused. A separate 20-slot run copied a submerged fish from search and confirmed that fishing still worked when Finder access was unavailable. A forced clipboard failure kept the search open for retry.
+
+The route tests ran 50 fish against the existing reef, icon and display geometry. They checked diagonals, upward and downward pitch, distinct tail and fin movement, nonoverlapping swimming bounds and frozen poses. The 50-slot interaction profile copied 10/10 exact bodies and dismissed fishing on each success. Its longest query-to-detail time was 58.62 ms.
+
+With the first set of 50 moving click targets, the process used 29.50% of one core in a 60-second sample. Restricting the active targets to the pointer's neighborhood yielded 12.90–15.55% across three 60-second moving samples in the [optimized profile](evidence/copy-and-swim-50.jsonl). The cadence was 29.48–30.00 scheduled updates per second, with a worst p95 of 34.29 ms. Three intervals exceeded 50 ms in one run, including one 565.61 ms gap. Pause and hide produced zero swim updates. Pointer tracking during pause measured 0.44% of one core. After replacing the translucent hit areas with solid title strips, the [final 60-second sample](evidence/copy-and-swim-window-final.jsonl) measured 29.73 updates per second, a 34.27 ms p95 and 14.73% CPU. It also recorded one 565.12 ms gap.
+
+Run `AQUARIUM_PANEL_CHECKS=1 AQUARIUM_DESKTOP_HIT_CHECK=1 bash scripts/profile-aquarium.sh` for the controls. Add `AQUARIUM_SPACE_CHECK=1` and switch to a second ordinary Space when the harness reports that it is waiting. Use `AQUARIUM_PROFILE_DESKTOP_INPUT=1` for the cadence profile with the simulated icon reader and click windows enabled.
+
+The native check covers event routing and clipboard behavior in the test app. A physical pointer walkthrough of the same live fish in both Spaces and another mixed-scale display configuration remain open.
+
 ### Remaining manual verification
 
-Use a regular and a full-screen Terminal, real Spaces and two extended displays with mixed scaling. Check shortcut delivery and keyboard return, dragging icons through the desktop surface, Dock relocation and auto-hide, Finder consent, revocation, icon movement and stacks. Repeat with VoiceOver and the system Reduce Motion preference. Check physical display removal mid-edit, macOS 14, the Xcode scheme, and frame presentation in Instruments. These checks remain open even where synthetic signals and coordinates passed.
+Use a regular and a full-screen Terminal and two extended displays with mixed scaling. Check shortcut delivery and keyboard return across Spaces, dragging icons through the desktop surface, Dock relocation and auto-hide, Finder revocation, icon movement and stacks. Repeat with VoiceOver and the system Reduce Motion preference. Check physical display removal mid-edit, macOS 14, the Xcode scheme, and frame presentation in Instruments. These checks remain open even where synthetic signals and coordinates passed.
 
 ## Animation protocol · 50 fish
 

@@ -7,6 +7,12 @@ enum FinderScenery {
     private typealias Descriptor = NSAppleEventDescriptor
 
     static func read(primaryTop: CGFloat) throws -> Scenery {
+        // Give the system consent dialog its own lifetime. Finder's short
+        // request timeout starts only after Automation permission is settled.
+        let target = Descriptor(bundleIdentifier: "com.apple.finder")
+        guard let address = target.aeDesc else { throw ReadError.unavailable }
+        let status = AEDeterminePermissionToAutomateTarget(address, code("core"), code("getd"), true)
+        guard status == noErr else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
         let folders = try positions(of: "cfol", primaryTop: primaryTop)
         let items = try positions(of: "cobj", primaryTop: primaryTop)
         guard folders.allSatisfy(items.contains) else { throw ReadError.inconsistent }
@@ -52,9 +58,11 @@ enum FinderScenery {
         guard (reply.paramDescriptor(forKeyword: code("errn"))?.int32Value ?? 0) == 0,
               let list = reply.paramDescriptor(forKeyword: code("----")),
               list.descriptorType == code("list") else { throw ReadError.unavailable }
-        return (0..<list.numberOfItems).compactMap { index in
-            guard let point = list.atIndex(index + 1) else { return nil }
-            return decode(point, primaryTop: primaryTop)
+        return try (0..<list.numberOfItems).map { index in
+            guard let point = list.atIndex(index + 1), let decoded = decode(point, primaryTop: primaryTop) else {
+                throw ReadError.inconsistent
+            }
+            return decoded
         }.sorted { $0.x == $1.x ? $0.y < $1.y : $0.x < $1.x }
     }
 

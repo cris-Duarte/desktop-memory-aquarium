@@ -27,7 +27,7 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Use desktop icon positions so fish can take shelter by folders and swim around other items. The aquarium works without Finder access.</string>
+	<string>Use desktop icon positions so fish can copy with a click without getting in the way of your icons. Fish also use folders as shelters.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 </dict>

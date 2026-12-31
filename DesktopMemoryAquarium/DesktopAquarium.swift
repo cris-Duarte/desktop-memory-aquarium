@@ -3,10 +3,14 @@ import SwiftUI
 
 @MainActor
 private final class Surface: NSPanel {
+    enum Role { case water, desktopFish, fishing, notice }
+
+    private static var iconLevel: Int { Int(CGWindowLevelForKey(.desktopIconWindow)) }
+
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
 
-    init(frame: CGRect, interactive: Bool) {
+    init(frame: CGRect, role: Role) {
         super.init(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         isReleasedWhenClosed = false
         backgroundColor = .clear
@@ -14,13 +18,20 @@ private final class Surface: NSPanel {
         hasShadow = false
         hidesOnDeactivate = false
         isMovable = false
-        ignoresMouseEvents = !interactive
-        if interactive {
+        ignoresMouseEvents = role == .water || role == .notice
+        switch role {
+        case .fishing, .notice:
             level = .floating
-            collectionBehavior = [.moveToActiveSpace, .ignoresCycle, .fullScreenPrimary]
-        } else {
-            level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) - 1)
+            collectionBehavior = [.moveToActiveSpace, .ignoresCycle,
+                                  role == .fishing ? .fullScreenPrimary : .fullScreenNone]
+        case .water, .desktopFish:
+            level = NSWindow.Level(rawValue: Self.iconLevel + (role == .desktopFish ? 1 : -1))
             collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
+        }
+        if role == .desktopFish {
+            // This rectangle lies wholly inside the fish's painted body.
+            isOpaque = true
+            backgroundColor = WaterView.fishBodyColor
         }
         setFrame(frame, display: false)
     }
@@ -78,6 +89,7 @@ final class DesktopAquarium: NSObject {
         var fullScreen: @MainActor () -> Bool = { NSApp.currentSystemPresentationOptions.contains(.fullScreen) }
         var reduceMotion: @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
         var readScenery: @Sendable (CGFloat) throws -> Scenery = FinderScenery.read(primaryTop:)
+        var pointerLocation: @MainActor () -> CGPoint = { NSEvent.mouseLocation }
     }
 
     private struct Display {
@@ -87,17 +99,30 @@ final class DesktopAquarium: NSObject {
         let scale: CGFloat
     }
 
+    private struct ClickArea {
+        let window: Surface
+        let view: DesktopFishTarget
+    }
+
     let model: AquariumModel
     private let defaults: UserDefaults
     private let environment: Environment
     private var displays: [Display] = []
     private var targets: [Surface] = []
+    private var clickAreas: [Fish.ID: ClickArea] = [:]
+    private var spareClickAreas: [ClickArea] = []
     private let panel = SearchPanel()
+    private let notice = Surface(frame: .zero, role: .notice)
+    private var noticeTask: Task<Void, Never>?
     private var clock = SwimClock()
     private var motion: AquariumMotion?
     private var fish: [Fish.ID: Fish] = [:]
     private var scenery = Scenery()
+    private var iconBounds: [CGRect] = []
     private var timer: Timer?
+    private var swimming = false
+    private var desktopPoses: [FishPose] = []
+    private var lastPointer: CGPoint?
     private var finderTask: Task<Void, Never>?
     private var presentationObserver: NSKeyValueObservation?
     private var shortcut: FishingShortcut?
@@ -106,9 +131,11 @@ final class DesktopAquarium: NSObject {
     private var resumeFishing = false
     private var isAsleep = false
     private var isConfiguring = false
+    private var wasFullScreen = false
     private(set) var fishing = false
     private(set) var hidden = false
     private(set) var finderFailed = false
+    private(set) var desktopCopyReady = false
     var onUpdate: ((ContinuousClock.Instant) -> Void)?
     var onResults: (([Fish.ID]) -> Void)?
     var onDetails: ((Fish.ID) -> Void)?
@@ -182,7 +209,9 @@ final class DesktopAquarium: NSObject {
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         if let status { NSStatusBar.system.removeStatusItem(status) }
         panel.orderOut(nil)
+        dismissNotice()
         for surface in targets { surface.orderOut(nil) }
+        clearClickAreas()
         for display in displays { display.window.orderOut(nil) }
     }
 
@@ -193,27 +222,39 @@ final class DesktopAquarium: NSObject {
            (note.name == NSWorkspace.didActivateApplicationNotification && NSWorkspace.shared.frontmostApplication?.processIdentifier != fishingOwner) || isAsleep {
             if fishing && panel.attachedSheet == nil { closeFishing(interrupted: true) }
         }
+        let changedSpace = note.name == NSWorkspace.activeSpaceDidChangeNotification
+        if changedSpace || isAsleep { dismissNotice() }
+        for area in clickAreas.values { area.view.cancelClick() }
         updatePresentation()
-        updateClock()
+        updateClock(redraw: changedSpace)
     }
 
     private func updatePresentation() {
-        if fullScreen && fishing { closeFishing(interrupted: true) }
-        shortcut?.install(fullScreen ? .off : choice)
+        let nowFullScreen = fullScreen
+        if nowFullScreen && fishing { closeFishing(interrupted: true) }
+        shortcut?.install(nowFullScreen ? .off : choice)
+        if wasFullScreen != nowFullScreen {
+            wasFullScreen = nowFullScreen
+            updateClock(redraw: true)
+        }
     }
 
     @objc private func screensChanged() {
         isConfiguring = true
+        clearClickAreas()
         for display in displays { display.window.orderOut(nil) }
         displays = NSScreen.screens.map { screen in
             let water = WaterScreen(frame: screen.frame, visible: screen.visibleFrame)
             let view = WaterView(size: screen.frame.size)
-            let window = Surface(frame: screen.frame, interactive: false)
+            let window = Surface(frame: screen.frame, role: .water)
             window.contentView = view
             return Display(screen: water, window: window, view: view, scale: screen.backingScaleFactor)
         }
         isConfiguring = false
         scenery = Scenery()
+        iconBounds = []
+        desktopCopyReady = false
+        dismissNotice()
         rebuild()
         if fishing { presentPanel() }
         else { showDesktop() }
@@ -222,6 +263,7 @@ final class DesktopAquarium: NSObject {
 
     private func showDesktop() {
         isConfiguring = true
+        if hidden || fishing || !desktopCopyReady { clearClickAreas() }
         for display in displays {
             if hidden || fishing { display.window.orderOut(nil) }
             else { display.window.orderFrontRegardless() }
@@ -232,13 +274,27 @@ final class DesktopAquarium: NSObject {
         updateClock(redraw: !hidden && !fishing)
     }
 
-    @objc private func visibilityChanged() {
-        guard !isConfiguring else { return }
-        updateClock()
+    private func releaseClickArea(_ area: ClickArea) {
+        area.view.fishID = nil
+        area.window.orderOut(nil)
+        spareClickAreas.append(area)
+    }
+
+    private func clearClickAreas() {
+        for area in clickAreas.values { releaseClickArea(area) }
+        clickAreas.removeAll()
+        lastPointer = nil
+    }
+
+    @objc private func visibilityChanged(_ notification: Notification) {
+        guard !isConfiguring, let window = notification.object as? NSWindow,
+              displays.contains(where: { $0.window === window }) else { return }
+        updateClock(redraw: desktopCopyReady)
     }
 
     func setHidden(_ value: Bool) {
         hidden = value
+        if hidden { dismissNotice() }
         showDesktop()
         refreshFinder()
     }
@@ -263,38 +319,87 @@ final class DesktopAquarium: NSObject {
     }
 
     private func updateClock(redraw: Bool = false) {
-        let run = !paused && !reduceMotion && !hidden && !isAsleep && !fishing && visibleCount > 0 && surfaceVisible
-        guard run != (timer != nil) || redraw else { return }
-        clock.setRunning(run)
-        if run && timer == nil {
+        let visible = !hidden && !isAsleep && !fishing && visibleCount > 0 && surfaceVisible
+        let animate = visible && !paused && !reduceMotion
+        let runLoopNeeded = animate || (visible && desktopCopyReady && !fullScreen)
+        guard animate != swimming || runLoopNeeded != (timer != nil) || redraw else { return }
+        swimming = animate
+        clock.setRunning(animate)
+        if runLoopNeeded && timer == nil {
             let next = Timer(timeInterval: SwimMap.interval, target: self, selector: #selector(tick), userInfo: nil, repeats: true)
             RunLoop.main.add(next, forMode: .common)
             timer = next
-        } else if !run {
+        } else if !runLoopNeeded {
             timer?.invalidate()
             timer = nil
         }
-        if !fishing && !hidden { draw(frozen: !run) }
+        if !fishing && !hidden { draw(frozen: !animate) }
     }
 
     @objc private func tick() {
         guard timer != nil else { return }
-        onUpdate?(.now)
-        draw(frozen: false)
+        if swimming {
+            onUpdate?(.now)
+            draw(frozen: false)
+        } else {
+            let pointer = environment.pointerLocation()
+            if lastPointer != pointer { updateClickAreas(desktopPoses, near: pointer) }
+        }
     }
 
     private func draw(frozen: Bool) {
         guard let poses = motion?.poses(at: clock.seconds(), frozen: frozen) else { return }
-        for display in displays {
-            display.view.drawFish(poses, fish: fish, screen: display.screen.frame)
+        desktopPoses = poses
+        for display in displays { display.view.drawFish(poses, fish: fish, screen: display.screen.frame) }
+        if desktopCopyReady && surfaceVisible && !isAsleep && !fullScreen {
+            updateClickAreas(poses, near: environment.pointerLocation())
+        } else if !clickAreas.isEmpty { clearClickAreas() }
+    }
+
+    private func updateClickAreas(_ poses: [FishPose], near pointer: CGPoint) {
+        // A small panel sits within each unobstructed title. No screen-sized
+        // interactive window can swallow invisible input if alpha hit tests fail.
+        lastPointer = pointer
+        let nearby = CGRect(x: pointer.x - 220, y: pointer.y - 150, width: 440, height: 300)
+        let clickable = poses.filter { pose in
+            nearby.contains(pose.center) && pose.opacity >= 0.75
+                && displays.contains { $0.screen.usable.contains(pose.swimmingBounds) }
+                && !iconBounds.contains { $0.intersects(pose.swimmingBounds) }
         }
+        let ids = Set(clickable.map(\.id))
+        for id in clickAreas.keys where !ids.contains(id) {
+            if let area = clickAreas.removeValue(forKey: id) { releaseClickArea(area) }
+        }
+        for pose in clickable {
+            let title = displays.lazy.compactMap { $0.view.titleImage(of: pose.id) }.first
+            let rect = CGRect(x: (pose.center.x - 60).rounded(), y: (pose.center.y - 7).rounded(),
+                              width: 120, height: 14)
+            if let area = clickAreas[pose.id] {
+                area.view.setTitle(title)
+                if area.window.frame.origin != rect.origin { area.window.setFrameOrigin(rect.origin) }
+            } else {
+                let area = spareClickAreas.popLast() ?? makeClickArea(frame: rect)
+                area.view.fishID = pose.id
+                area.view.setTitle(title)
+                area.window.setFrame(rect, display: true)
+                area.window.orderFrontRegardless()
+                clickAreas[pose.id] = area
+            }
+        }
+    }
+
+    private func makeClickArea(frame: CGRect) -> ClickArea {
+        let view = DesktopFishTarget { [weak self] id, point in self?.copyFromDesktop(id, at: point) }
+        let window = Surface(frame: frame, role: .desktopFish)
+        window.contentView = view
+        return ClickArea(window: window, view: view)
     }
 
     // A single permission-bound worker, never a per-frame Finder query.
     private func refreshFinder() {
         finderTask?.cancel()
         guard defaults.bool(forKey: "useFinder"), !hidden, let top = displays.first?.screen.frame.maxY else {
-            if scenery != Scenery() { scenery = Scenery(); rebuild() }
+            updateScenery(nil)
             return
         }
         let read = environment.readScenery
@@ -306,18 +411,26 @@ final class DesktopAquarium: NSObject {
                     }.value
                     guard !Task.isCancelled, let self else { return }
                     if !fishing && !isAsleep {
-                        finderFailed = result == nil
-                        let updated = result ?? Scenery()
-                        if scenery != updated {
-                            scenery = updated
-                            rebuild()
-                        }
+                        updateScenery(result)
                         if finderFailed { return }
                     }
                 }
                 try? await Task.sleep(for: .seconds(5))
             }
         }
+    }
+
+    private func updateScenery(_ result: Scenery?) {
+        let changed = desktopCopyReady != (result != nil)
+        let updated = result ?? Scenery()
+        desktopCopyReady = result != nil
+        finderFailed = result == nil && defaults.bool(forKey: "useFinder") && !hidden
+        if scenery != updated {
+            scenery = updated
+            iconBounds = updated.iconBounds
+            rebuild()
+        }
+        if changed { showDesktop() }
     }
 
     private func handleKey(_ event: NSEvent) -> Bool {
@@ -333,7 +446,7 @@ final class DesktopAquarium: NSObject {
         case 126: model.moveSelection(by: -1)
         case 36, 76:
             guard let editor = panel.firstResponder as? NSTextView, editor.isFieldEditor else { return false }
-            model.copySelection()
+            copyFromFishing()
         default: return false
         }
         return true
@@ -355,6 +468,7 @@ final class DesktopAquarium: NSObject {
         resumeFishing = false
         fishingOwner = NSWorkspace.shared.frontmostApplication?.processIdentifier
         fishing = true
+        dismissNotice()
         updateClock()
         showDesktop()
         presentPanel()
@@ -371,6 +485,7 @@ final class DesktopAquarium: NSObject {
         let rect = CGRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2,
                           width: size.width, height: size.height)
         let view = AquariumView(model: model, close: { [weak self] in self?.closeFishing() },
+                                copy: { [weak self] in self?.copyFromFishing() },
                                 onResults: onResults, onDetails: onDetails)
         let host = NSHostingView(rootView: view)
         host.sizingOptions = []
@@ -388,12 +503,14 @@ final class DesktopAquarium: NSObject {
         for display in displays {
             let screen = display.screen
             guard display.window.isOnActiveSpace else { continue }
-            let surface = Surface(frame: screen.frame, interactive: true)
+            let surface = Surface(frame: screen.frame, role: .fishing)
+            let poses = map.fishingTargets(frozen, on: screen, avoiding: panel.frame)
             let view = FishingTargets(screen: screen.frame,
-                poses: map.fishingTargets(frozen, on: screen, avoiding: panel.frame),
+                poses: poses,
                 model: model, pick: { [weak self] id in
-                    self?.model.selectFishInTank(id)
-                    self?.panel.makeKeyAndOrderFront(nil)
+                    guard let self else { return }
+                    model.selectFishInTank(id)
+                    if model.selectedID == id { copyFromFishing(at: poses.first { $0.id == id }?.center) }
                 }, cancel: { [weak self] in self?.closeFishing() })
             let host = NSHostingView(rootView: view)
             host.sizingOptions = []
@@ -412,6 +529,48 @@ final class DesktopAquarium: NSObject {
         for target in targets { target.orderOut(nil) }
         targets.removeAll()
         showDesktop()
+    }
+
+    private func copyFromDesktop(_ id: Fish.ID, at point: CGPoint) {
+        guard desktopCopyReady, !hidden, !fishing, !fullScreen,
+              let success = model.copyActiveFish(id) else { return }
+        showNotice(success: success, at: point)
+    }
+
+    private func copyFromFishing(at point: CGPoint? = nil) {
+        guard fishing, panel.attachedSheet == nil, model.copySelection() == true else { return }
+        let anchor = point ?? CGPoint(x: panel.frame.midX, y: panel.frame.midY)
+        closeFishing()
+        showNotice(success: true, at: anchor)
+    }
+
+    private func showNotice(success: Bool, at point: CGPoint) {
+        guard let screen = displays.first(where: { $0.screen.frame.contains(point) })?.screen.usable else { return }
+        let width: CGFloat = success ? 98 : 160
+        let height: CGFloat = 30
+        let label = Label(success ? "Copied" : "Couldn’t copy", systemImage: success ? "checkmark.circle" : "exclamationmark.circle")
+            .font(.callout.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(width: width, height: height)
+            .background(.black.opacity(0.87), in: Capsule())
+            .accessibilityHidden(true)
+        notice.contentView = NSHostingView(rootView: label)
+        notice.setFrame(CGRect(x: min(screen.maxX - width, max(screen.minX, point.x - width / 2)),
+                               y: min(screen.maxY - height, max(screen.minY, point.y + 20)),
+                               width: width, height: height), display: true)
+        notice.orderFrontRegardless()
+        noticeTask?.cancel()
+        noticeTask = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(1.35)) }
+            catch { return }
+            self?.notice.orderOut(nil)
+        }
+    }
+
+    private func dismissNotice() {
+        noticeTask?.cancel()
+        noticeTask = nil
+        notice.orderOut(nil)
     }
 }
 
@@ -439,7 +598,8 @@ extension DesktopAquarium: NSMenuDelegate {
         item("ASCII Decoration", #selector(toggleDecoration)).state = decorated ? .on : .off
         menu.addItem(.separator())
         let useFinder = defaults.bool(forKey: "useFinder")
-        item("Use Finder Icons…", #selector(toggleFinder)).state = useFinder ? .on : .off
+        let finderTitle = useFinder ? "Use Finder Icons…" : "Use Finder Icons for Desktop Copy…"
+        item(finderTitle, #selector(toggleFinder)).state = useFinder ? .on : .off
         if finderFailed && useFinder {
             item("Retry Finder Access", #selector(retryFinder))
         }

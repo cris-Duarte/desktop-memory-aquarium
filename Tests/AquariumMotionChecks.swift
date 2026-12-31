@@ -50,23 +50,44 @@ extension CommandFlowChecks {
         var reefVisit = false
         var reefExit = false
         var reefFish: Fish.ID?
+        var previous: [Fish.ID: FishPose] = [:]
+        var diagonal = false
+        var rises = false
+        var dives = false
+        var tailFlaps = false
+        var finFlaps = false
         for frame in 0...360 {
             let poses = moving.poses(at: Double(frame) / 6)
             try expect(Set(poses.map(\.id)) == Set(ids), "All 50 active fish fit the reference display")
             var occupied: [CGRect] = []
             for pose in poses {
-                let bounds = pose.bounds
+                let bounds = pose.swimmingBounds
                 try expect(main.usable.contains(bounds), "The whole fish stays on the desktop")
                 try expect(!map.ornaments[0].intersects(bounds), "Fish clear the decoration")
                 try expect(!bounds.intersects(CGRect(x: rock.x-58, y: rock.y-64, width: 116, height: 110)), "Whole titles clear the icon")
                 try expect(!occupied.contains { $0.intersects(bounds) }, "Each fish has a distinct hit target")
                 occupied.append(bounds)
+                if let old = previous[pose.id] {
+                    let dx = pose.center.x - old.center.x
+                    let dy = pose.center.y - old.center.y
+                    diagonal = diagonal || (abs(dx) > 2 && abs(dy) > 1.1)
+                    rises = rises || pose.pitch > 0.04
+                    dives = dives || pose.pitch < -0.04
+                    tailFlaps = tailFlaps || abs(pose.tailStroke - old.tailStroke) > 0.5
+                    finFlaps = finFlaps || abs(pose.finStroke - old.finStroke) > 0.5
+                    try expect(abs(pose.pitch - old.pitch) < 0.10, "Fish ease into their new pitch")
+                }
+                previous[pose.id] = pose
                 if pose.center.y < 95 {
                     reefVisit = true
                     if reefFish == nil { reefFish = pose.id }
                 } else if pose.id == reefFish && pose.center.y > 120 { reefExit = true }
             }
         }
+        try expect(diagonal && rises && dives && tailFlaps && finFlaps,
+                   "There are diagonal legs, visible pitch changes and two distinct fin motions")
+        let resting = moving.poses(at: 60, frozen: true)
+        try expect(resting == moving.poses(at: 60, frozen: true), "Paused poses hold tail and fin phase")
         try expect(reefVisit && reefExit, "Swimmers approach the Dock and leave the reef")
         let sideDocks: [(CGRect, WaterScreen.Edge)] = [
             (CGRect(x: 65, y: 0, width: 1447, height: 949), .left),

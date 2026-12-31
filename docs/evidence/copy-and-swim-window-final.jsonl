@@ -1,0 +1,4 @@
+{"desktopInputProfile":true,"drawnSlots":50,"event":"setup","fish":50,"ornament":1,"os":"Version 27.3.1 (Build 26C91)","reduceMotion":false,"requestedUpdateHz":30,"samplePlan":["moving"],"sampleSeconds":60,"screens":["{{0, 52}, {1512, 897}}"],"settleSeconds":5}
+{"event":"ornament","hideAndShow":true}
+{"appActive":false,"cpuPercentOneCore":14.731932584150133,"drawnSlots":50,"event":"sample","gapsAbove50Ms":1,"maxUpdateMs":565.11787500000003,"mode":"moving","p95UpdateMs":34.273084000000004,"run":1,"seconds":60.000634333000001,"surfaceVisible":true,"updateHz":29.733018989414422,"updates":1784}
+{"event":"complete","fixtureUnchanged":true}

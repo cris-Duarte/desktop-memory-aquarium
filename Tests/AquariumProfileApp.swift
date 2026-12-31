@@ -38,6 +38,8 @@ final class ProfileProbe {
     var recording = false
     var simulateFullScreen = false
     var simulateReduceMotion = false
+    var testPointer: CGPoint?
+    var observedSpaceChange = false
     var results: ([Fish.ID], ContinuousClock.Instant)?
     var details: (Fish.ID, ContinuousClock.Instant)?
 
@@ -55,6 +57,8 @@ final class ProfileProbe {
         defaults.set(false, forKey: "useFinder")
         defaults.set(true, forKey: "aquarium.showsOrnament")
         let panelChecks = config["AQUARIUM_PANEL_CHECKS"] == "1"
+        let desktopHitCheck = config["AQUARIUM_DESKTOP_HIT_CHECK"] == "1"
+        let profileDesktopInput = config["AQUARIUM_PROFILE_DESKTOP_INPUT"] == "1"
         var environment = DesktopAquarium.Environment()
         if panelChecks {
             defaults.set("Off", forKey: "fishingShortcut")
@@ -62,6 +66,15 @@ final class ProfileProbe {
             environment.reduceMotion = { self.simulateReduceMotion || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
             environment.readScenery = { _ in throw FinderScenery.ReadError.unavailable }
         }
+        if desktopHitCheck || profileDesktopInput {
+            environment.readScenery = { _ in Scenery() }
+        }
+        if desktopHitCheck || profileDesktopInput {
+            let frame = NSScreen.screens.first?.visibleFrame
+            let center = frame.map { CGPoint(x: $0.midX, y: $0.midY) }
+            environment.pointerLocation = { self.testPointer ?? center ?? NSEvent.mouseLocation }
+        }
+        if profileDesktopInput { defaults.set(true, forKey: "useFinder") }
         let model = AquariumModel(repository: FishRepository(fileURL: FishRepository.defaultURL))
         let scene = DesktopAquarium(model: model, capacity: limit, environment: environment)
         scene.onUpdate = { self.tick($0) }
@@ -95,6 +108,7 @@ final class ProfileProbe {
             "event": "setup", "os": ProcessInfo.processInfo.operatingSystemVersionString,
             "fish": model.activeFish.count, "screens": NSScreen.screens.map { NSStringFromRect($0.visibleFrame) },
             "drawnSlots": scene.visibleCount, "requestedUpdateHz": 30,
+            "desktopInputProfile": profileDesktopInput,
             "ornament": scene.ornamentCount, "samplePlan": panelChecks ? [] : plan.map(\.rawValue), "sampleSeconds": sampleSeconds,
             "settleSeconds": settleSeconds, "reduceMotion": NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         ])
@@ -136,17 +150,24 @@ final class ProfileProbe {
                         throw error
                     }
                     guard let detailEnd = details?.1 else { throw ProfileFailure(message: "Missing detail timing") }
-                    model.copySelection()
+                    let wasKey = scene.panelFocused
+                    if let panel = NSApp.keyWindow,
+                       let key = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                                                 timestamp: ProcessInfo.processInfo.systemUptime,
+                                                 windowNumber: panel.windowNumber, context: nil, characters: "\r",
+                                                 charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: 36) {
+                        try await until("Search field takes the keyboard") { (panel.firstResponder as? NSTextView)?.isFieldEditor == true }
+                        panel.sendEvent(key)
+                    }
                     let copied = model.copySuccess == true && clipboard.string(forType: .string)?.utf8.elementsEqual(target.body.utf8) == true
                     emit([
                         "event": "retrieval", "mode": mode.rawValue, "attempt": attempt,
                         "panelMs": 1000 * seconds(start.duration(to: searchStart)),
                         "searchMs": 1000 * seconds(searchStart.duration(to: searchEnd)),
                         "detailMs": 1000 * seconds(searchStart.duration(to: detailEnd)),
-                        "keyPanel": scene.panelFocused, "copiedExactText": copied
+                        "keyPanel": wasKey, "copiedExactText": copied, "dismissedOnCopy": !scene.panelVisible
                     ])
-                    scene.closeFishing()
-                    guard copied else { throw ProfileFailure(message: "The copied text changed.") }
+                    guard copied, !scene.panelVisible else { throw ProfileFailure(message: "Copy or automatic dismissal failed.") }
                 }
             }
         }
@@ -208,10 +229,12 @@ final class ProfileProbe {
     private func prepare(_ mode: Mode, scene: DesktopAquarium) {
         // Put two test surfaces below the desktop level. One is an opaque
         // cover so that this check does not depend on the wallpaper's alpha.
-        let key: CGWindowLevelKey = mode == .covered ? .desktopWindow : .desktopIconWindow
-        let level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(key)) - (mode == .covered ? 2 : 1))
-        for window in NSApp.windows where window.contentView is WaterView && window.level != level {
-            window.level = level
+        let coveredLevel = Int(CGWindowLevelForKey(.desktopWindow)) - 2
+        let iconLevel = Int(CGWindowLevelForKey(.desktopIconWindow))
+        for window in NSApp.windows {
+            guard window.contentView is WaterView || window.contentView is DesktopFishTarget else { continue }
+            let level = mode == .covered ? coveredLevel : iconLevel + (window.contentView is DesktopFishTarget ? 1 : -1)
+            if window.level.rawValue != level { window.level = .init(rawValue: level) }
         }
         scene.setHidden(mode == .hidden)
         scene.paused = mode == .paused
@@ -219,7 +242,7 @@ final class ProfileProbe {
             for screen in NSScreen.screens {
                 let cover = Cover(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel],
                                   backing: .buffered, defer: false)
-                cover.level = .init(rawValue: level.rawValue + 1)
+                cover.level = .init(rawValue: coveredLevel + 1)
                 cover.ignoresMouseEvents = true
                 cover.hidesOnDeactivate = false
                 cover.isOpaque = true
@@ -244,8 +267,8 @@ final class ProfileProbe {
         return fish
     }
 
-    func until(_ message: String, condition: () -> Bool) async throws {
-        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+    func until(_ message: String, timeout: Duration = .seconds(5), condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now.advanced(by: timeout)
         while !condition() {
             guard ContinuousClock.now < deadline else { throw ProfileFailure(message: message) }
             try await Task.sleep(for: .milliseconds(5))

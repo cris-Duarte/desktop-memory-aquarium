@@ -7,7 +7,6 @@ extension ProfileProbe {
     // No system-wide key injection, desktop capture or Finder access.
     func checkPanels(scene: DesktopAquarium, clipboard: NSPasteboard) async throws {
         let model = scene.model
-        let priorApp = NSWorkspace.shared.frontmostApplication?.processIdentifier
         let menu = NSMenu()
         func choose(_ prefix: String) throws {
             scene.menuNeedsUpdate(menu)
@@ -20,37 +19,57 @@ extension ProfileProbe {
         guard desktop.count == NSScreen.screens.count, desktop.allSatisfy({
             $0.ignoresMouseEvents && !$0.canBecomeKey && $0.level.rawValue < NSWindow.Level.normal.rawValue
                 && $0.collectionBehavior.contains(.canJoinAllSpaces)
-                && ($0.contentView?.layer?.sublayers?.contains { $0.contents != nil } == true)
+                && ($0.contentView as? WaterView)?.hasArtwork == true
         }), !scene.panelVisible, !NSApp.isActive else { throw ProfileFailure(message: "Desktop surface properties") }
         emit(["event": "desktop", "surfaces": desktop.count, "clickThrough": true])
         if ProcessInfo.processInfo.environment["AQUARIUM_SHORTCUT_CHECK"] == "1" {
             try checkShortcut(scene: scene, menu: menu)
         }
         scene.paused = true
+        let desktopHitCheck = ProcessInfo.processInfo.environment["AQUARIUM_DESKTOP_HIT_CHECK"] == "1"
+        if desktopHitCheck {
+            try choose("Use Finder Icons")
+            try await until("Desktop copy needs a Finder snapshot") { scene.desktopCopyReady }
+            try await Task.sleep(for: .milliseconds(200))
+            try await checkDesktopCopy(in: scene, clipboard: clipboard)
+            if ProcessInfo.processInfo.environment["AQUARIUM_SPACE_CHECK"] == "1" {
+                try await checkCopyAfterSpaceChange(in: scene, clipboard: clipboard)
+            }
+            try choose("Use Finder Icons")
+            guard !scene.desktopCopyReady else { throw ProfileFailure(message: "Desktop copy should return to click-through") }
+        }
+        let priorApp = NSWorkspace.shared.frontmostApplication?.processIdentifier
         try choose("Fish Now")
         try await until("Floating panel should be key") { scene.panelFocused }
         guard let panel = NSApp.keyWindow, panel.title == "Fish Now" else { throw ProfileFailure(message: "Missing panel") }
         try await until("Search should accept the first character") { (panel.firstResponder as? NSTextView)?.isFieldEditor == true }
         let targets = NSApp.windows.filter { $0.isVisible && $0.level == .floating && !$0.ignoresMouseEvents }
-        guard !targets.isEmpty else { throw ProfileFailure(message: "No fishing targets visible on the active Space") }
         guard let overlay = targets.first(where: { $0.frame.contains(panel.frame) }),
               let host = overlay.contentView as? NSHostingView<FishingTargets>,
-              let pose = host.rootView.poses.first(where: { $0.id != model.selectedID }) else {
+              let pose = host.rootView.poses.first(where: { $0.id != model.selectedID }),
+              let target = model.activeFish.first(where: { $0.id == pose.id }) else {
             throw ProfileFailure(message: "No fish available to click")
         }
-        let point = overlay.convertPoint(fromScreen: pose.center)
-        func mouse(_ type: NSEvent.EventType) throws -> NSEvent {
-            guard let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
-                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: overlay.windowNumber,
-                context: nil, eventNumber: 1, clickCount: 1, pressure: 1)
-            else { throw ProfileFailure(message: "Missing mouse event") }
-            return event
-        }
         try await Task.sleep(for: .milliseconds(100))
-        NSApp.postEvent(try mouse(.leftMouseUp), atStart: true)
-        overlay.sendEvent(try mouse(.leftMouseDown))
-        try await until("Click should show the matching details") { self.details?.0 == pose.id }
-        emit(["event": "pointer", "matchingDetails": true, "buttons": host.rootView.poses.count])
+        try saveFishingPreview(overlay: overlay, panel: panel)
+        let point = overlay.convertPoint(fromScreen: pose.center)
+        NSApp.postEvent(try mouse(.leftMouseUp, in: overlay, point: point), atStart: true)
+        overlay.sendEvent(try mouse(.leftMouseDown, in: overlay, point: point))
+        try await until("A fish click should copy and close fishing") {
+            !scene.panelVisible && clipboard.string(forType: .string)?.utf8.elementsEqual(target.body.utf8) == true
+        }
+        emit(["event": "pointer", "copiedExactText": true, "dismissedOnCopy": true, "buttons": host.rootView.poses.count])
+        try choose("Fish Now")
+        try await until("Search is ready after reopening") {
+            scene.panelFocused && (panel.firstResponder as? NSTextView)?.isFieldEditor == true
+        }
+        func send(_ code: UInt16, _ text: String) throws {
+            guard let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+                characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code)
+            else { throw ProfileFailure(message: "Missing key event") }
+            panel.sendEvent(event)
+        }
         if scene.visibleCount < model.activeFish.count {
             let allButtons = targets.compactMap { $0.contentView as? NSHostingView<FishingTargets> }
                 .flatMap { $0.rootView.poses.map(\.id) }
@@ -59,22 +78,15 @@ extension ProfileProbe {
             }
             model.searchText = deep.title
             try await until("Search shows a submerged fish") { self.details?.0 == deep.id }
-            model.copySelection()
-            guard clipboard.string(forType: .string)?.utf8.elementsEqual(deep.body.utf8) == true else {
+            try send(36, "\r")
+            guard !scene.panelVisible && clipboard.string(forType: .string)?.utf8.elementsEqual(deep.body.utf8) == true else {
                 throw ProfileFailure(message: "Submerged fish copy mismatch")
             }
             emit(["event": "submerged", "copiedExactText": true])
-            model.resetFilters()
-            try await until("Clear search") { self.results?.0.count == 50 }
-        }
-        try await Task.sleep(for: .milliseconds(150))
-        try saveFishingPreview(overlay: overlay, panel: panel)
-        func send(_ code: UInt16, _ text: String) throws {
-            guard let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
-                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
-                characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code)
-            else { throw ProfileFailure(message: "Missing key event") }
-            panel.sendEvent(event)
+            try choose("Fish Now")
+            try await until("Search is ready after copying submerged fish") {
+                scene.panelFocused && (panel.firstResponder as? NSTextView)?.isFieldEditor == true
+            }
         }
         try send(8, "c")
         try await until("First character should reach search") { model.searchText == "c" }
@@ -87,15 +99,19 @@ extension ProfileProbe {
         try await until("Down arrow selects second command") { model.selectedID == matches[1].id }
         try send(126, "\u{F700}")
         try await until("Up arrow selects first command") { model.selectedID == matches[0].id }
+        let write = model.copyText
+        model.copyText = { _ in false }
         try send(36, "\r")
-        guard clipboard.string(forType: .string)?.utf8.elementsEqual(matches[0].body.utf8) == true else {
-            throw ProfileFailure(message: "Return should copy the selected command")
+        guard scene.panelVisible && model.copySuccess == false && model.selectedID == matches[0].id else {
+            throw ProfileFailure(message: "Failed copy should preserve the panel and its selection")
         }
-        try await Task.sleep(for: .milliseconds(200))
-        if let host = panel.contentView, let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
-            host.cacheDisplay(in: host.bounds, to: rep)
-            try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: ".build/fishing-panel.png"))
+        model.copyText = write
+        try send(36, "\r")
+        guard !scene.panelVisible && scene.paused && clipboard.string(forType: .string)?.utf8.elementsEqual(matches[0].body.utf8) == true else {
+            throw ProfileFailure(message: "Return should copy and exit without resuming motion")
         }
+        try choose("Fish Now")
+        try await until("The panel is ready for Escape") { scene.panelFocused }
         try send(53, "\u{1B}")
         guard !scene.panelVisible && scene.paused && targets.allSatisfy({ !$0.isVisible }) else {
             throw ProfileFailure(message: "Esc should dismiss fishing without resuming")
@@ -103,7 +119,7 @@ extension ProfileProbe {
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == priorApp else {
             throw ProfileFailure(message: "Fishing changed the frontmost application")
         }
-        emit(["event": "fishing", "overlays": targets.count, "keyboard": true, "copiedExactText": true, "pausePreserved": true])
+        emit(["event": "fishing", "overlays": targets.count, "keyboard": true, "copiedExactText": true, "pausePreserved": true, "failedCopyStayedOpen": true])
         try choose("Fish Now")
         model.searchText = "current branch"
         try await until("Search matches before display interruption") { model.displayedFish.count == 2 }
@@ -127,8 +143,8 @@ extension ProfileProbe {
         guard model.collection == .released else { throw ProfileFailure(message: "Released collection missing") }
         try choose("ASCII Decoration")
         scene.closeFishing()
-        let layers = desktop.flatMap { $0.contentView?.layer?.sublayers ?? [] }
-        guard !scene.decorated && layers.filter({ $0.contents != nil }).count == scene.visibleCount else {
+        let spriteCount = desktop.compactMap { ($0.contentView as? WaterView)?.visibleSpriteCount }.reduce(0, +)
+        guard !scene.decorated && spriteCount == scene.visibleCount else {
             throw ProfileFailure(message: "Paused fish should redraw after a layout change during fishing")
         }
         try choose("ASCII Decoration")
@@ -154,16 +170,120 @@ extension ProfileProbe {
         guard ticks.isEmpty else { throw ProfileFailure(message: "Reduce Motion should stop recurring updates") }
         simulateReduceMotion = false
         scene.paused = true
-        try choose("Use Finder Icons")
-        try await until("Unavailable Finder access should offer a retry") { scene.finderFailed }
-        try choose("Retry Finder Access")
-        try choose("Fish Now")
-        guard scene.panelVisible && model.displayedFish.count == 50 else {
-            throw ProfileFailure(message: "Search should still work after denied Finder access")
+        if !desktopHitCheck {
+            try choose("Use Finder Icons")
+            try await until("Unavailable Finder access should offer a retry") { scene.finderFailed }
+            try choose("Retry Finder Access")
+            try choose("Fish Now")
+            guard scene.panelVisible && model.displayedFish.count == 50 else {
+                throw ProfileFailure(message: "Search should still work after denied Finder access")
+            }
+            scene.closeFishing()
+            try choose("Use Finder Icons")
         }
-        scene.closeFishing()
-        try choose("Use Finder Icons")
-        emit(["event": "simulated", "fullScreenBlocked": true, "reduceMotionStopped": true, "finderFallback": true])
+        emit(["event": "simulated", "fullScreenBlocked": true, "reduceMotionStopped": true, "finderFallback": !desktopHitCheck])
+    }
+
+    private func mouse(_ type: NSEvent.EventType, in window: NSWindow, point: CGPoint) throws -> NSEvent {
+        guard let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, eventNumber: 1, clickCount: 1, pressure: 1)
+        else { throw ProfileFailure(message: "Missing mouse event") }
+        return event
+    }
+
+    private func checkDesktopCopy(in scene: DesktopAquarium, clipboard: NSPasteboard) async throws {
+        let targets = scene.model.activeFish.filter { $0.title == "Check current branch" }
+        let water = NSApp.windows.filter { $0.contentView is WaterView && $0.isVisible }
+        func window(for id: Fish.ID) -> NSWindow? {
+            NSApp.windows.first { ($0.contentView as? DesktopFishTarget)?.fishID == id && $0.isVisible }
+        }
+        var routedThroughWindowServer = 0
+        var routedBelowOrdinaryWindows = 0
+        var coveringLayers: [Int] = []
+        var routes: [[Int]] = []
+        var missedExposedTargets = false
+        for target in targets {
+            guard let position = water.compactMap({ window -> CGPoint? in
+                guard let center = (window.contentView as? WaterView)?.center(of: target.id) else { return nil }
+                return window.convertPoint(toScreen: center)
+            }).first else { throw ProfileFailure(message: "The desktop fish should be visible") }
+            testPointer = position
+            try await until("Moving the pointer enables the nearby fish even while paused") { window(for: target.id) != nil }
+            guard let window = window(for: target.id), let view = window.contentView as? DesktopFishTarget else {
+                throw ProfileFailure(message: "Missing desktop target")
+            }
+            try await Task.sleep(for: .milliseconds(120))
+            let point = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+            let screenPoint = window.convertPoint(toScreen: point)
+            let blank = window.convertPoint(toScreen: CGPoint(x: -10, y: point.y))
+            guard !window.canBecomeKey && window.collectionBehavior.contains(.canJoinAllSpaces),
+                  NSWindow.windowNumber(at: blank, belowWindowWithWindowNumber: 0) != window.windowNumber else {
+                throw ProfileFailure(message: "The area outside the fish should pass input through")
+            }
+            let topWindow = NSWindow.windowNumber(at: screenPoint, belowWindowWithWindowNumber: 0)
+            if topWindow == window.windowNumber {
+                routedThroughWindowServer += 1
+            } else {
+                let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []
+                let levels = Dictionary(uniqueKeysWithValues: windows.compactMap { info -> (Int, Int)? in
+                    guard let number = info[kCGWindowNumber as String] as? Int,
+                          let level = info[kCGWindowLayer as String] as? Int else { return nil }
+                    return (number, level)
+                })
+                if let layer = levels[topWindow] { coveringLayers.append(layer) }
+                // Query the routing below foreground windows without moving them.
+                var candidate = topWindow
+                var inspected = Set<Int>()
+                while let level = levels[candidate], level >= NSWindow.Level.normal.rawValue,
+                      inspected.insert(candidate).inserted {
+                    candidate = NSWindow.windowNumber(at: screenPoint, belowWindowWithWindowNumber: candidate)
+                }
+                if candidate == window.windowNumber { routedBelowOrdinaryWindows += 1 }
+                if levels[topWindow] == Int(CGWindowLevelForKey(.desktopIconWindow)) { missedExposedTargets = true }
+                routes.append([window.windowNumber, window.level.rawValue, topWindow, levels[topWindow] ?? 0,
+                               candidate, levels[candidate] ?? 0,
+                               window.isOnActiveSpace ? 1 : 0])
+            }
+            let drag = CGPoint(x: point.x + 20, y: point.y)
+            let priorCopy = scene.model.copyRevision
+            window.sendEvent(try mouse(.leftMouseDown, in: window, point: point))
+            window.sendEvent(try mouse(.leftMouseDragged, in: window, point: drag))
+            window.sendEvent(try mouse(.leftMouseUp, in: window, point: point))
+            guard scene.model.copyRevision == priorCopy else { throw ProfileFailure(message: "A drag copied a fish") }
+            window.sendEvent(try mouse(.leftMouseDown, in: window, point: point))
+            window.sendEvent(try mouse(.leftMouseUp, in: window, point: point))
+            guard clipboard.string(forType: .string)?.utf8.elementsEqual(target.body.utf8) == true,
+                  scene.model.copyRevision == priorCopy + 1, !scene.panelVisible, !NSApp.isActive else {
+                throw ProfileFailure(message: "Desktop copy or focus mismatch")
+            }
+        }
+        let blank = CGPoint(x: 12, y: 24)
+        let blankWindow = NSWindow.windowNumber(at: blank, belowWindowWithWindowNumber: 0)
+        let liveTargets = NSApp.windows.filter { $0.contentView is DesktopFishTarget && $0.isVisible }
+        guard targets.count == 2, !liveTargets.contains(where: { $0.windowNumber == blankWindow }) else {
+            throw ProfileFailure(message: "Both same-title fish must copy by UUID, and the empty desktop must pass through")
+        }
+        guard !missedExposedTargets, routedThroughWindowServer + routedBelowOrdinaryWindows > 0 else {
+            throw ProfileFailure(message: "WindowServer did not route an exposed title to its copy window: \(routes)")
+        }
+        emit(["event": "desktop_copy", "exactCopies": targets.count, "windowServerHits": routedThroughWindowServer,
+              "windowServerHitsBelowForeground": routedBelowOrdinaryWindows, "coveringLayers": coveringLayers, "emptyWaterPassedThrough": true,
+              "dragDidNotCopy": true, "pausedPointerTracking": true])
+    }
+
+    private func checkCopyAfterSpaceChange(in scene: DesktopAquarium, clipboard: NSPasteboard) async throws {
+        let center = NSWorkspace.shared.notificationCenter
+        observedSpaceChange = false
+        let token = center.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.observedSpaceChange = true }
+        }
+        defer { center.removeObserver(token) }
+        emit(["event": "waiting_for_space"])
+        try await until("No active Space change observed", timeout: .seconds(50)) { observedSpaceChange }
+        try await Task.sleep(for: .milliseconds(650))
+        try await checkDesktopCopy(in: scene, clipboard: clipboard)
+        emit(["event": "space_transition", "copiedAfterChange": true])
     }
 
     private func checkShortcut(scene: DesktopAquarium, menu: NSMenu) throws {
