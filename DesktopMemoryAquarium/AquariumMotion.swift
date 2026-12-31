@@ -65,10 +65,12 @@ struct SwimMap: Equatable {
 
     private(set) var sites: [Site] = []
     private(set) var ornaments: [CGRect] = []
+    private(set) var crabSites: Set<Int> = []
 
     init(screens: [WaterScreen], scenery: Scenery, decorate: Bool) {
         // Finder reports anchor points. Leave clearance for the icon AND its label.
-        var rocks = scenery.iconBounds
+        let icons = scenery.iconBounds
+        var rocks = icons
         var grids: [[Int]] = []
         for (screenIndex, screen) in screens.enumerated() {
             let area = screen.usable
@@ -108,6 +110,11 @@ struct SwimMap: Equatable {
                     grid[cell] = index
                     sites.append(Site(center: point, screen: screenIndex, reef: reef ? screen.dock : nil,
                                       shelter: shelter))
+                    let footprint = Self.corridor(from: point, to: point)
+                    let nearIcon = icons.contains { $0.insetBy(dx: -108, dy: -47).intersects(footprint) }
+                    let freeEdge = (screen.dock == nil || icons.isEmpty)
+                        && (row == 0 || column == 0 || column == columns - 1)
+                    if reef || nearIcon || freeEdge { crabSites.insert(index) }
                     if column > 0 { join(grid[cell - 1], index, rocks) }
                     if row > 0 {
                         join(grid[cell - columns], index, rocks)
@@ -136,6 +143,18 @@ struct SwimMap: Equatable {
                     }
                 }
             }
+        }
+        // Include short connections between nearby pieces of shoreline.
+        let shoreline = crabSites
+        for index in sites.indices where !shoreline.contains(index) {
+            let neighbors = sites[index].exits.filter { shoreline.contains($0) }
+            if neighbors.count >= 2, neighbors.contains(where: { sites[$0].reef != nil }) {
+                crabSites.insert(index)
+            }
+        }
+        let connectedTracks = crabSites
+        crabSites = connectedTracks.filter { index in
+            sites[index].exits.contains { connectedTracks.contains($0) }
         }
     }
 
@@ -211,6 +230,54 @@ private extension CGPoint {
     }
 }
 
+struct SwimTurn: Equatable {
+    let fromRight: Bool
+    let progress: Double
+
+    static let duration = 0.92
+
+    var side: Double {
+        let t = min(1, max(0, progress))
+        let eased = t * t * (3 - 2 * t)
+        return (fromRight ? 1 : -1) * cos(.pi * eased)
+    }
+
+    var width: Double { hypot(side, 0.24 * sqrt(max(0, 1 - side * side))) }
+    var bend: Double { 4.8 * sin(.pi * progress) }
+
+    func offset(arcSign: Double) -> CGPoint {
+        let envelope = sin(.pi * progress)
+        return CGPoint(x: (fromRight ? 1 : -1) * 15 * envelope * envelope,
+                       y: arcSign * 6 * sin(2 * .pi * progress) * envelope)
+    }
+}
+
+// Local coordinates use the title center as their origin. Swimming artwork
+// and the bounded desktop receiver both draw from this projection.
+struct TitleProjection: Equatable {
+    static let size = CGSize(width: 112, height: 22)
+    let width: Double
+    let bend: Double
+    let lean: Double
+
+    var sliceCount: Int { abs(bend) > 0.25 ? 6 : 1 }
+
+    func slice(_ index: Int) -> (source: CGRect, transform: CGAffineTransform) {
+        let step = Self.size.width / Double(sliceCount)
+        let left = -Self.size.width / 2 + Double(index) * step
+        let right = left + step
+        let y = baseline(left)
+        let slope = (baseline(right) - y) / step
+        return (CGRect(x: left, y: -Self.size.height / 2, width: step, height: Self.size.height),
+                CGAffineTransform(a: width, b: slope, c: 0, d: 1, tx: 0, ty: y - slope * left))
+    }
+
+    private func baseline(_ x: Double) -> Double {
+        let normalized = x / (Self.size.width / 2)
+        return bend * normalized * normalized + lean * x * width
+    }
+}
+
 struct FishPose: Equatable {
     let id: Fish.ID
     var center: CGPoint
@@ -220,7 +287,25 @@ struct FishPose: Equatable {
     var pitch = 0.0
     var tailStroke = 0.0
     var finStroke = 0.0
-    var swimmingBounds: CGRect { centeredBounds(SwimMap.swimmingSize) }
+    var turn: SwimTurn?
+    var category: FishCategory = .command
+    var side: Double { turn?.side ?? (facesRight ? 1 : -1) }
+    var titleProjection: TitleProjection {
+        TitleProjection(width: turn?.width ?? 1, bend: turn?.bend ?? 0, lean: pitch)
+    }
+    var titleCenter: CGPoint {
+        CGPoint(x: center.x, y: center.y + (category == .reminder ? 4 * scale : 0))
+    }
+    var swimmingBounds: CGRect {
+        centeredBounds(CGSize(width: SwimMap.swimmingSize.width * (turn?.width ?? 1),
+                             height: SwimMap.swimmingSize.height))
+    }
+    var copyFrame: CGRect {
+        let width = ((category == .task ? 116.0 : 120.0) * titleProjection.width * scale).rounded(.down)
+        let height = (14 * scale).rounded(.down)
+        return CGRect(x: (titleCenter.x - width / 2).rounded(), y: (titleCenter.y - height / 2).rounded(),
+                      width: width, height: height)
+    }
     var bounds: CGRect {
         centeredBounds(SwimMap.fishSize)
     }
@@ -273,6 +358,7 @@ struct AquariumMotion {
         var reefSteps = 0
         var startPitch = 0.0
         var targetPitch = 0.0
+        var turnFromRight: Bool?
         let phaseOffset: Double
         let beatsPerSecond: Double
         var seed: UInt64
@@ -284,24 +370,42 @@ struct AquariumMotion {
     }
 
     let map: SwimMap
-    private var depth: DepthOrder
+    let categories: [Fish.ID: FishCategory]
+    private var shore: DepthOrder
+    private var water: DepthOrder
     private var swimmers: [Swimmer]
     private var reserved: [Int: CGRect]
     private let epoch: Double
     private var turn = 0
-    var order: [Fish.ID] { depth.order }
+    var order: [Fish.ID] { shore.order + water.order }
     var visibleCount: Int { swimmers.count }
 
-    init(map: SwimMap, ids: [Fish.ID], time: Double = 0, limit: Int? = nil) {
+    init(map: SwimMap, ids: [Fish.ID], categories: [Fish.ID: FishCategory] = [:],
+         time: Double = 0, limit: Int? = nil) {
         self.map = map
+        self.categories = categories
         epoch = time
         // Leave room for cruising, including in a dense tank.
         let free = map.sites.count
-        depth = DepthOrder(ids: ids, capacity: min(limit ?? free, free - free / 5))
-        let count = depth.count
-        swimmers = (0..<count).map { index in
-            let site = ((2 * index + 1) * free) / (2 * count)
-            let bytes = ids[index].uuid
+        let total = min(limit ?? free, free - free / 5)
+        let crabIDs = ids.filter { categories[$0] == .task }
+        let swimIDs = ids.filter { categories[$0] != .task }
+        let tracks = map.crabSites.sorted()
+        let trackBudget = tracks.count - tracks.count / 5
+        let proportional = total * crabIDs.count / max(1, ids.count)
+        let proposedShore = max(total - swimIDs.count, max(proportional, total > 1 ? 1 : 0))
+        let shoreLimit = min(trackBudget, min(total, proposedShore))
+        shore = DepthOrder(ids: crabIDs, capacity: shoreLimit)
+        water = DepthOrder(ids: swimIDs, capacity: total - shore.count)
+        func distribute(_ count: Int, over sites: [Int]) -> [Int] {
+            (0..<count).map { sites[((2 * $0 + 1) * sites.count) / (2 * count)] }
+        }
+        let coast = distribute(shore.count, over: tracks)
+        let used = Set(coast)
+        let inland = distribute(water.count, over: map.sites.indices.filter { !used.contains($0) })
+        let occupants = Array(shore.order.prefix(shore.count)) + water.order.prefix(water.count)
+        swimmers = (coast + inland).enumerated().map { index, site in
+            let bytes = occupants[index].uuid
             return Swimmer(site: site, target: site, right: bytes.0 < 128,
                            duration: Double(bytes.1) / 128, phaseOffset: Double(bytes.3) + Double(index) * 2.4,
                            beatsPerSecond: 1.25 + Double(bytes.4) / 510,
@@ -315,35 +419,57 @@ struct AquariumMotion {
 
     mutating func poses(at elapsed: Double, frozen: Bool = false) -> [FishPose] {
         let t = max(0, elapsed - epoch)
-        depth.advance(to: t)
+        shore.advance(to: t)
+        water.advance(to: t)
         // Rotate swimmers with their IDs so a swap only changes one position.
-        if depth.count < depth.order.count, !swimmers.isEmpty {
+        if shore.count < shore.order.count || water.count < water.order.count {
             let next = Int(t / DepthOrder.turn)
             if next > turn {
-                let n = (next - turn) % swimmers.count
-                swimmers = Array(swimmers.dropFirst(n)) + swimmers.prefix(n)
+                if shore.count < shore.order.count { rotate(0..<shore.count, by: next - turn) }
+                if water.count < water.order.count { rotate(shore.count..<swimmers.count, by: next - turn) }
                 turn = next
             }
         }
         var result: [FishPose] = []
         result.reserveCapacity(swimmers.count)
         for i in swimmers.indices {
+            let group = i < shore.count ? shore : water
+            let slot = i < shore.count ? i : i - shore.count
+            let id = group.order[slot]
+            let category = categories[id] ?? .command
             var swimmer = swimmers[i]
             if !frozen && t >= swimmer.start + swimmer.duration {
-                startLeg(&swimmer, at: t)
+                startLeg(&swimmer, at: t, category: category)
                 swimmers[i] = swimmer
             }
             let origin = map.sites[swimmer.site]
             let destination = map.sites[swimmer.target]
             let progress = min(1, max(0, (t - swimmer.start) / max(0.001, swimmer.duration)))
             let smooth = progress * progress * (3 - 2 * progress)
-            let ease = 0.45 * progress + 0.55 * smooth
+            let pulse = min(1, progress / 0.55)
+            let ease = switch category {
+            case .task, .idea: 0.72 * progress + 0.28 * smooth
+            case .reminder: 0.25 * progress + 0.75 * pulse * pulse * (3 - 2 * pulse)
+            case .command: 0.45 * progress + 0.55 * smooth
+            }
             var point = origin.center.interpolated(to: destination.center, fraction: ease)
+            let turnProgress = max(0, t - swimmer.start) / SwimTurn.duration
+            let reversal = swimmer.turnFromRight.flatMap {
+                turnProgress < 1 ? SwimTurn(fromRight: $0, progress: turnProgress) : nil
+            }
             // Keep the sway continuous when the steering decision changes the random seed.
             let phase = t * 1.45 + swimmer.phaseOffset
-            point.x += 6 * sin(phase * 0.42)
-            point.y += 2 * sin(phase)
-            var visibility = frozen ? 1 : depth.visibility(at: i, time: t)
+            point.x += (category == .task ? 1.3 : 6) * sin(phase * 0.42)
+            point.y += (category == .task ? 0.7 : 2) * sin(phase)
+            if let reversal {
+                let offset = reversal.offset(arcSign: swimmer.phaseOffset.truncatingRemainder(dividingBy: 2) < 1 ? 1 : -1)
+                let safe = SwimMap.corridor(from: origin.center, to: destination.center)
+                    .insetBy(dx: SwimMap.swimmingSize.width * reversal.width / 2,
+                             dy: SwimMap.swimmingSize.height / 2)
+                point.x = min(safe.maxX, max(safe.minX, point.x + offset.x))
+                point.y = min(safe.maxY, max(safe.minY, point.y + offset.y))
+            }
+            var visibility = frozen ? 1 : group.visibility(at: slot, time: t)
             if !frozen, swimmer.hiding, let folder = origin.shelter {
                 let dive = min(1, min(progress, 1 - progress) * 3)
                 point = point.interpolated(to: folder, fraction: dive * dive)
@@ -351,17 +477,32 @@ struct AquariumMotion {
             }
             let blend = min(1, max(0, t - swimmer.start) / 0.55)
             let pitch = swimmer.startPitch + (swimmer.targetPitch - swimmer.startPitch) * blend * blend * (3 - 2 * blend)
-            let beat = t * swimmer.beatsPerSecond * 2 * Double.pi + swimmer.phaseOffset
-            let effort = swimmer.site == swimmer.target ? 0.34 : 1.0
-            result.append(FishPose(id: depth.order[i], center: point, facesRight: swimmer.right,
+            let rate = switch category {
+            case .task: 1.6 * swimmer.beatsPerSecond
+            case .reminder: 0.5 * swimmer.beatsPerSecond
+            case .idea: 0.44 * swimmer.beatsPerSecond
+            case .command: swimmer.beatsPerSecond
+            }
+            let beat = t * rate * 2 * Double.pi + swimmer.phaseOffset
+            let effort = swimmer.site == swimmer.target ? (category == .task ? 0 : 0.34) : 1.0
+            result.append(FishPose(id: id, center: point,
+                                   facesRight: reversal.map { $0.side >= 0 } ?? swimmer.right,
                                    opacity: visibility, scale: 0.58 + 0.42 * visibility,
                                    pitch: pitch, tailStroke: sin(beat) * effort,
-                                   finStroke: sin(beat - 0.85) * effort))
+                                   finStroke: sin(beat - 0.85) * effort, turn: reversal, category: category))
         }
         return result
     }
 
-    private mutating func startLeg(_ s: inout Swimmer, at t: Double) {
+    private mutating func rotate(_ range: Range<Int>, by steps: Int) {
+        guard !range.isEmpty else { return }
+        let count = steps % range.count
+        guard count != 0 else { return }
+        let group = swimmers[range]
+        swimmers.replaceSubrange(range, with: Array(group.dropFirst(count)) + group.prefix(count))
+    }
+
+    private mutating func startLeg(_ s: inout Swimmer, at t: Double, category: FishCategory) {
         reserved.removeValue(forKey: s.site)
         s.site = s.target
         let previousBlend = min(1, max(0, t - s.start) / 0.55)
@@ -370,18 +511,20 @@ struct AquariumMotion {
         s.start = t
         s.visits += 1
         s.hiding = false
+        s.turnFromRight = nil
         let source = map.sites[s.site]
         reserved[s.site] = SwimMap.corridor(from: source.center, to: source.center)
-        if source.shelter != nil && (s.visits == 1 || s.random(4) == 0) {
+        if category == .command, source.shelter != nil && (s.visits == 1 || s.random(4) == 0) {
             s.hiding = true
             s.duration = 6
             return
         }
         var exits = source.exits.filter { candidate in
+            if category == .task && !map.crabSites.contains(candidate) { return false }
             let route = SwimMap.corridor(from: source.center, to: map.sites[candidate].center)
             return !reserved.contains { site, other in site != s.site && other.intersects(route) }
         }
-        if let edge = source.reef {
+        if category != .task, let edge = source.reef {
             let along = exits.filter { map.sites[$0].reef == edge }
             let away = exits.filter { map.sites[$0].reef == nil }
             if s.reefSteps < 2 && !along.isEmpty {
@@ -406,9 +549,23 @@ struct AquariumMotion {
         let dx = end.x - source.center.x
         let dy = end.y - source.center.y
         reserved[s.site] = SwimMap.corridor(from: source.center, to: end)
-        if abs(dx) > 30 { s.right = dx > 0 }
+        if abs(dx) > 30 {
+            if (category == .command || category == .idea), s.right != (dx > 0) { s.turnFromRight = s.right }
+            s.right = dx > 0
+        }
         // Keep a pronounced upward/downward lean without rotating the title.
-        s.targetPitch = 0.09 * dy / max(1, hypot(0.35 * dx, dy))
-        s.duration = max(1.6, source.center.distance(to: end) / Double(42 + s.random(24)))
+        let maximumPitch = switch category {
+        case .task: 0.0
+        case .reminder: 0.024
+        case .idea, .command: 0.09
+        }
+        s.targetPitch = maximumPitch * dy / max(1, hypot(0.35 * dx, dy))
+        let speed = switch category {
+        case .task: 23 + s.random(15)
+        case .reminder: 26 + s.random(11)
+        case .idea: 36 + s.random(15)
+        case .command: 42 + s.random(24)
+        }
+        s.duration = max(1.6, source.center.distance(to: end) / Double(speed))
     }
 }

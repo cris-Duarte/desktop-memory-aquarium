@@ -12,10 +12,16 @@ private extension FishCategory {
     }
 }
 
-private struct FishOutline: Shape {
+private struct AnimalOutline: Shape {
+    let category: FishCategory
     let right: Bool
 
     func path(in rect: CGRect) -> Path {
+        if category != .command {
+            let art = AnimalContours.badge(for: category)
+            return Path(art).applying(CGAffineTransform(a: rect.width / 172, b: 0, c: 0, d: -rect.height / 38,
+                                                       tx: rect.minX, ty: rect.maxY - rect.height * 5 / 38))
+        }
         let w = rect.width, h = rect.height
         var shape = Path()
         shape.move(to: CGPoint(x: 0, y: 1))
@@ -34,7 +40,7 @@ private struct FishOutline: Shape {
     }
 }
 
-// Shared by cached swimming artwork and the live, accessible fishing buttons.
+// Stationary artwork for the accessible fishing buttons.
 struct FishBadge: View {
     let fish: Fish
     let right: Bool
@@ -42,11 +48,11 @@ struct FishBadge: View {
 
     var body: some View {
         let tint = fish.category.waterTint
-        let outline = FishOutline(right: right)
+        let outline = AnimalOutline(category: fish.category, right: right)
         HStack(spacing: 3) {
-            Text(verbatim: right ? "><(" : "<°").fixedSize()
+            if fish.category == .command { Text(verbatim: right ? "><(" : "<°").fixedSize() }
             Text(verbatim: fish.title).lineLimit(1).truncationMode(.tail)
-            Text(verbatim: right ? "°>" : ")><").fixedSize()
+            if fish.category == .command { Text(verbatim: right ? "°>" : ")><").fixedSize() }
         }
         .font(.system(size: 12, weight: .semibold, design: .monospaced))
         .foregroundStyle(selected ? Color.white : tint)
@@ -76,8 +82,106 @@ private struct ReefGarden: View {
     }
 }
 
-// The sprite's body pivots in screen coordinates. The text is a separate layer
-// so it keeps its reading order and baseline throughout the turn.
+private enum AnimalContours {
+    static func body(for category: FishCategory) -> CGPath {
+        let path = CGMutablePath()
+        switch category {
+        case .task:
+            path.move(to: CGPoint(x: 19, y: 13))
+            path.addQuadCurve(to: CGPoint(x: 46, y: 27), control: CGPoint(x: 20, y: 24))
+            path.addQuadCurve(to: CGPoint(x: 126, y: 27), control: CGPoint(x: 86, y: 31))
+            path.addQuadCurve(to: CGPoint(x: 153, y: 13), control: CGPoint(x: 152, y: 24))
+            path.addQuadCurve(to: CGPoint(x: 125, y: 3), control: CGPoint(x: 150, y: 5))
+            path.addQuadCurve(to: CGPoint(x: 47, y: 3), control: CGPoint(x: 86, y: 0))
+            path.addQuadCurve(to: CGPoint(x: 19, y: 13), control: CGPoint(x: 22, y: 5))
+            path.closeSubpath()
+        case .reminder:
+            path.move(to: CGPoint(x: 16, y: 15))
+            path.addCurve(to: CGPoint(x: 58, y: 33), control1: CGPoint(x: 17, y: 26), control2: CGPoint(x: 35, y: 33))
+            path.addQuadCurve(to: CGPoint(x: 153, y: 22), control: CGPoint(x: 130, y: 39))
+            path.addQuadCurve(to: CGPoint(x: 143, y: 10), control: CGPoint(x: 162, y: 14))
+            path.addQuadCurve(to: CGPoint(x: 26, y: 10), control: CGPoint(x: 86, y: 8))
+            path.addQuadCurve(to: CGPoint(x: 16, y: 15), control: CGPoint(x: 16, y: 11))
+            path.closeSubpath()
+        case .idea:
+            path.move(to: CGPoint(x: 17, y: 14))
+            path.addQuadCurve(to: CGPoint(x: 63, y: 24), control: CGPoint(x: 45, y: 23))
+            path.addQuadCurve(to: CGPoint(x: 158, y: 21), control: CGPoint(x: 121, y: 27))
+            path.addQuadCurve(to: CGPoint(x: 158, y: 9), control: CGPoint(x: 171, y: 15))
+            path.addQuadCurve(to: CGPoint(x: 58, y: 5), control: CGPoint(x: 111, y: 1))
+            path.addQuadCurve(to: CGPoint(x: 17, y: 14), control: CGPoint(x: 32, y: 7))
+            path.closeSubpath()
+        case .command:
+            break
+        }
+        return path
+    }
+
+    static func badge(for category: FishCategory) -> CGPath {
+        let path = CGMutablePath()
+        path.addPath(body(for: category))
+        switch category {
+        case .task:
+            for x in [0.0, 153.0] {
+                path.addEllipse(in: CGRect(x: x, y: 13, width: 19, height: 15))
+            }
+            for x in [27.0, 40.0, 122.0, 135.0] {
+                path.addRoundedRect(in: CGRect(x: x, y: -3, width: 10, height: 12), cornerWidth: 4, cornerHeight: 4)
+            }
+        case .reminder:
+            for x in [31.0, 52.0, 78.0, 104.0, 128.0] {
+                path.addRoundedRect(in: CGRect(x: x, y: -5, width: 10, height: 14), cornerWidth: 5, cornerHeight: 5)
+            }
+        case .idea:
+            let wings = CGMutablePath()
+            wings.move(to: CGPoint(x: 5, y: 14))
+            wings.addQuadCurve(to: CGPoint(x: 58, y: 32), control: CGPoint(x: 46, y: 18))
+            wings.addQuadCurve(to: CGPoint(x: 150, y: 14), control: CGPoint(x: 98, y: 28))
+            wings.addQuadCurve(to: CGPoint(x: 61, y: -4), control: CGPoint(x: 105, y: 4))
+            wings.addQuadCurve(to: CGPoint(x: 5, y: 14), control: CGPoint(x: 36, y: 8))
+            wings.closeSubpath()
+            path.addPath(wings)
+        case .command: break
+        }
+        return path
+    }
+}
+
+@MainActor
+private final class ProjectedTitleLayer: CALayer {
+    private let full = CALayer()
+    private let strips = (0..<6).map { _ in CALayer() }
+    private var previous: TitleProjection?
+
+    init(image: CGImage?, scale: CGFloat) {
+        super.init()
+        for layer in [full] + strips {
+            layer.anchorPoint = CGPoint(x: 0, y: 0.5)
+            layer.contents = image
+            layer.contentsScale = scale
+            addSublayer(layer)
+        }
+    }
+
+    override init(layer: Any) { super.init(layer: layer) }
+    required init?(coder: NSCoder) { fatalError("Use init(image:scale:)") }
+
+    func project(_ projection: TitleProjection) {
+        guard previous != projection else { return }
+        previous = projection
+        let count = projection.sliceCount
+        full.isHidden = count != 1
+        for strip in strips { strip.isHidden = count == 1 }
+        for (index, layer) in (count == 1 ? [full] : strips).enumerated() {
+            let (source, transform) = projection.slice(index)
+            layer.bounds = CGRect(origin: .zero, size: source.size)
+            layer.position = CGPoint(x: source.minX, y: 0).applying(transform)
+            layer.contentsRect = CGRect(x: Double(index) / Double(count), y: 0, width: 1 / Double(count), height: 1)
+            layer.setAffineTransform(CGAffineTransform(a: transform.a, b: transform.b, c: 0, d: 1, tx: 0, ty: 0))
+        }
+    }
+}
+
 @MainActor
 private final class SwimmingSprite {
     let root = CALayer()
@@ -85,15 +189,31 @@ private final class SwimmingSprite {
     private let body = CALayer()
     private let tail = CAShapeLayer()
     private let fin = CAShapeLayer()
+    private let hull = CAShapeLayer()
+    private let eye = CAShapeLayer()
+    private let profile = CAShapeLayer()
+    private let title: ProjectedTitleLayer
+    private let category: FishCategory
+    private var limbs: [(layer: CAShapeLayer, side: Double, phase: Double)] = []
+    private var lastBend = Double.nan
 
-    init(tint: NSColor, title: CGImage?, scale: CGFloat) {
+    init(category: FishCategory, tint: NSColor, title: CGImage?, scale: CGFloat) {
+        self.category = category
         titleImage = title
+        self.title = ProjectedTitleLayer(image: title, scale: scale)
         let bounds = CGRect(origin: .zero, size: SwimMap.fishSize)
         let center = CGPoint(x: bounds.midX, y: bounds.midY)
         root.bounds = bounds
         body.bounds = bounds
         body.position = center
         root.addSublayer(body)
+
+        if category != .command {
+            buildAnimal(tint: tint)
+            self.title.position = CGPoint(x: center.x, y: center.y + (category == .reminder ? 4 : 0))
+            root.addSublayer(self.title)
+            return
+        }
 
         let tailPath = CGMutablePath()
         tailPath.move(to: CGPoint(x: 27, y: 12))
@@ -109,17 +229,6 @@ private final class SwimmingSprite {
         tail.position = CGPoint(x: 29, y: 15)
         body.addSublayer(tail)
 
-        let hull = CAShapeLayer()
-        let outline = CGMutablePath()
-        outline.move(to: CGPoint(x: 24, y: 15))
-        outline.addCurve(to: CGPoint(x: 62, y: 28), control1: CGPoint(x: 34, y: 23), control2: CGPoint(x: 48, y: 28))
-        outline.addLine(to: CGPoint(x: 144, y: 28))
-        outline.addQuadCurve(to: CGPoint(x: 170, y: 15), control: CGPoint(x: 161, y: 28))
-        outline.addQuadCurve(to: CGPoint(x: 144, y: 2), control: CGPoint(x: 161, y: 2))
-        outline.addLine(to: CGPoint(x: 62, y: 2))
-        outline.addCurve(to: CGPoint(x: 24, y: 15), control1: CGPoint(x: 48, y: 2), control2: CGPoint(x: 34, y: 7))
-        outline.closeSubpath()
-        hull.path = outline
         hull.fillColor = WaterView.fishBodyColor.cgColor
         hull.strokeColor = tint.withAlphaComponent(0.63).cgColor
         hull.lineWidth = 1
@@ -137,29 +246,165 @@ private final class SwimmingSprite {
         fin.position = CGPoint(x: 128, y: 8)
         body.addSublayer(fin)
 
-        let eye = CAShapeLayer()
-        eye.path = CGPath(ellipseIn: CGRect(x: 156, y: 13, width: 4.5, height: 4.5), transform: nil)
+        eye.path = CGPath(ellipseIn: CGRect(x: -2.25, y: -2.25, width: 4.5, height: 4.5), transform: nil)
         eye.fillColor = tint.cgColor
         body.addSublayer(eye)
 
-        let text = CALayer()
-        text.bounds = CGRect(x: 0, y: 0, width: 112, height: 22)
-        text.position = center
-        text.contentsScale = scale
-        text.contents = title
-        root.addSublayer(text)
+        profile.path = CGPath(ellipseIn: CGRect(x: 64, y: 2, width: 44, height: 26), transform: nil)
+        profile.fillColor = WaterView.fishBodyColor.cgColor
+        profile.strokeColor = tint.withAlphaComponent(0.63).cgColor
+        profile.lineWidth = 1
+        root.insertSublayer(profile, below: body)
+        self.title.position = center
+        root.addSublayer(self.title)
+    }
+
+    private func buildAnimal(tint: NSColor) {
+        func drawLimb(_ path: CGPath, at point: CGPoint, side: Double, phase: Double,
+                      fill: Bool = false, width: CGFloat = 2.5) {
+            let limb = CAShapeLayer()
+            limb.path = path
+            limb.position = point
+            limb.fillColor = fill ? tint.withAlphaComponent(0.70).cgColor : nil
+            limb.strokeColor = tint.withAlphaComponent(0.80).cgColor
+            limb.lineWidth = width
+            limb.lineJoin = .round
+            limb.lineCap = .round
+            body.addSublayer(limb)
+            limbs.append((limb, side, phase))
+        }
+        switch category {
+        case .task:
+            for side in [-1.0, 1.0] {
+                for i in 0..<3 {
+                    let path = CGMutablePath()
+                    path.move(to: .zero)
+                    path.addLine(to: CGPoint(x: side * (16 + Double(i) * 4), y: -5 - Double(i)))
+                    path.addLine(to: CGPoint(x: side * (25 + Double(i) * 3), y: -10 - Double(i)))
+                    drawLimb(path, at: CGPoint(x: 86 + side * (40 - Double(i) * 8), y: 9),
+                             side: side, phase: Double(i) * .pi / 1.5)
+                }
+                let claw = CGMutablePath()
+                claw.move(to: .zero)
+                claw.addQuadCurve(to: CGPoint(x: side * 23, y: 10), control: CGPoint(x: side * 10, y: 19))
+                claw.addLine(to: CGPoint(x: side * 15, y: 8))
+                claw.addLine(to: CGPoint(x: side * 20, y: 3))
+                claw.addQuadCurve(to: .zero, control: CGPoint(x: side * 13, y: -4))
+                claw.closeSubpath()
+                drawLimb(claw, at: CGPoint(x: 86 + side * 60, y: 18), side: side, phase: .pi / 2, fill: true, width: 1)
+            }
+        case .reminder:
+            for i in 0..<8 {
+                let s = Double(i)
+                let side = i < 4 ? -1.0 : 1.0
+                let arm = CGMutablePath()
+                arm.move(to: .zero)
+                arm.addCurve(to: CGPoint(x: side * (23 - s.truncatingRemainder(dividingBy: 4)), y: -13),
+                             control1: CGPoint(x: side * 3, y: -21),
+                             control2: CGPoint(x: side * 18, y: -3 - s.truncatingRemainder(dividingBy: 4) * 2))
+                drawLimb(arm, at: CGPoint(x: 35 + s * 14.5, y: 12), side: side, phase: 0.48 * s,
+                         width: i.isMultiple(of: 2) ? 3.3 : 2.5)
+            }
+        case .idea:
+            for side in [-1.0, 1.0] {
+                let wing = CGMutablePath()
+                wing.move(to: CGPoint(x: 64, y: 0))
+                wing.addQuadCurve(to: CGPoint(x: -28, y: side * 20), control: CGPoint(x: 21, y: side * 9))
+                wing.addCurve(to: CGPoint(x: -63, y: 0), control1: CGPoint(x: -34, y: side * 15),
+                              control2: CGPoint(x: -47, y: side * 5))
+                wing.closeSubpath()
+                drawLimb(wing, at: CGPoint(x: 86, y: 15), side: side, phase: side * 0.22, fill: true, width: 1)
+            }
+            let whip = CGMutablePath()
+            whip.move(to: .zero)
+            whip.addCurve(to: CGPoint(x: -23, y: -2), control1: CGPoint(x: -8, y: 1), control2: CGPoint(x: -16, y: 7))
+            drawLimb(whip, at: CGPoint(x: 25, y: 14), side: 0, phase: .pi / 2, width: 1.6)
+            profile.path = CGPath(ellipseIn: CGRect(x: 63, y: 4, width: 46, height: 22), transform: nil)
+            profile.fillColor = WaterView.fishBodyColor.cgColor
+            profile.strokeColor = tint.withAlphaComponent(0.70).cgColor
+            root.insertSublayer(profile, below: body)
+        case .command: break
+        }
+
+        hull.path = AnimalContours.body(for: category)
+        hull.fillColor = WaterView.fishBodyColor.cgColor
+        hull.strokeColor = tint.withAlphaComponent(0.72).cgColor
+        hull.lineWidth = 1
+        body.addSublayer(hull)
+        let eyes = CGMutablePath()
+        for x in (category == .idea ? [150.0, 155.0] : [52.0, 114.0]) {
+            eyes.addEllipse(in: CGRect(x: x, y: category == .idea ? 18 : 24, width: 3, height: 3))
+        }
+        eye.path = eyes
+        eye.fillColor = tint.cgColor
+        body.addSublayer(eye)
+    }
+
+    private func bendBody(_ bend: Double) {
+        guard lastBend != bend else { return }
+        lastBend = bend
+        func point(_ x: Double, _ y: Double) -> CGPoint {
+            let u = min(1, abs(x - 86) / 56)
+            return CGPoint(x: x, y: y + bend * u * u)
+        }
+        let path = CGMutablePath()
+        path.move(to: point(24, 15))
+        path.addCurve(to: point(62, 28), control1: point(34, 23), control2: point(48, 28))
+        path.addQuadCurve(to: point(144, 28), control: point(103, 28))
+        path.addQuadCurve(to: point(170, 15), control: point(161, 28))
+        path.addQuadCurve(to: point(144, 2), control: point(161, 2))
+        path.addQuadCurve(to: point(62, 2), control: point(103, 2))
+        path.addCurve(to: point(24, 15), control1: point(48, 2), control2: point(34, 7))
+        path.closeSubpath()
+        hull.path = path
+        tail.position = point(29, 15)
+        fin.position = point(128, 8)
+        eye.position = point(158, 15)
     }
 
     func update(_ pose: FishPose, in screen: CGRect) {
         root.position = CGPoint(x: pose.center.x - screen.minX, y: pose.center.y - screen.minY)
         root.opacity = Float(pose.opacity)
         root.setAffineTransform(CGAffineTransform(scaleX: pose.scale, y: pose.scale))
-        let face = pose.facesRight ? 1.0 : -1.0
-        body.setAffineTransform(CGAffineTransform(rotationAngle: face * pose.pitch)
-            .scaledBy(x: face, y: 1))
+        let projection = pose.titleProjection
+        title.project(projection)
+        if category != .command {
+            animateLimbs(pose)
+            return
+        }
+        let side = pose.side
+        let sideVisibility = min(1, abs(side) / 0.27)
+        profile.opacity = Float(1 - sideVisibility)
+        body.opacity = Float(sideVisibility)
+        body.setAffineTransform(CGAffineTransform(a: side, b: side * pose.pitch, c: 0, d: 1, tx: 0, ty: 0))
+        bendBody(projection.bend)
         tail.setAffineTransform(CGAffineTransform(rotationAngle: 0.20 * pose.tailStroke)
             .scaledBy(x: 0.86 + 0.14 * pose.tailStroke, y: 1))
         fin.setAffineTransform(CGAffineTransform(rotationAngle: 0.24 * pose.finStroke))
+    }
+
+    private func animateLimbs(_ pose: FishPose) {
+        let direction = category == .idea ? pose.side : 1
+        if category == .idea {
+            let sideVisibility = min(1, abs(direction) / 0.27)
+            profile.opacity = Float(1 - sideVisibility)
+            body.opacity = Float(sideVisibility)
+        }
+        body.setAffineTransform(CGAffineTransform(a: direction, b: direction * pose.pitch, c: 0, d: 1, tx: 0, ty: 0))
+        for (limb, side, phase) in limbs {
+            let stroke = pose.tailStroke * cos(phase) + pose.finStroke * sin(phase)
+            switch category {
+            case .task:
+                limb.setAffineTransform(CGAffineTransform(rotationAngle: side * 0.25 * stroke))
+            case .reminder:
+                limb.setAffineTransform(CGAffineTransform(rotationAngle: side * 0.20 * stroke)
+                    .scaledBy(x: 1, y: 0.76 + 0.21 * stroke))
+            case .idea:
+                limb.setAffineTransform(CGAffineTransform(rotationAngle: side == 0 ? 0.23 * stroke : 0)
+                    .scaledBy(x: 1, y: 0.82 + 0.18 * stroke))
+            case .command: break
+            }
+        }
     }
 }
 
@@ -222,7 +467,8 @@ final class WaterView: NSView {
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(width: 112, height: 22)
-                sprite = SwimmingSprite(tint: NSColor(item.category.waterTint), title: render(title), scale: scale)
+                sprite = SwimmingSprite(category: item.category, tint: NSColor(item.category.waterTint),
+                                        title: render(title), scale: scale)
                 sprites[pose.id] = sprite
             }
             if !visible.contains(pose.id) { layer?.addSublayer(sprite.root) }
@@ -245,6 +491,8 @@ final class DesktopFishTarget: NSView {
     let onCopy: (Fish.ID, CGPoint) -> Void
     private var pressed: (id: Fish.ID, point: CGPoint)?
     private var title: CGImage?
+    private var projection: TitleProjection?
+    private var scale = 1.0
 
     init(onCopy: @escaping (Fish.ID, CGPoint) -> Void) {
         self.onCopy = onCopy
@@ -255,17 +503,33 @@ final class DesktopFishTarget: NSView {
 
     override var isOpaque: Bool { true }
 
-    func setTitle(_ image: CGImage?) {
-        guard title !== image else { return }
+    func setTitle(_ image: CGImage?, pose: FishPose) {
+        let next = pose.titleProjection
+        guard title !== image || projection != next || scale != pose.scale else { return }
         title = image
+        projection = next
+        scale = pose.scale
         needsDisplay = true
     }
 
     override func draw(_ rect: NSRect) {
         WaterView.fishBodyColor.setFill()
         rect.fill()
-        guard let title, let context = NSGraphicsContext.current?.cgContext else { return }
-        context.draw(title, in: CGRect(x: bounds.midX - 56, y: bounds.midY - 11, width: 112, height: 22))
+        guard let title, let projection, let context = NSGraphicsContext.current?.cgContext else { return }
+        context.saveGState()
+        context.translateBy(x: bounds.midX, y: bounds.midY)
+        context.scaleBy(x: scale, y: scale)
+        let size = TitleProjection.size
+        let imageBounds = CGRect(x: -size.width / 2, y: -size.height / 2, width: size.width, height: size.height)
+        for i in 0..<projection.sliceCount {
+            let (source, transform) = projection.slice(i)
+            context.saveGState()
+            context.concatenate(transform)
+            context.clip(to: source)
+            context.draw(title, in: imageBounds)
+            context.restoreGState()
+        }
+        context.restoreGState()
     }
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }

@@ -44,6 +44,8 @@ flowchart LR
 
 ### Routes and hit targets
 
+Derive the animal from the saved category. All species retain the same UUID, text, category filter and clipboard flow. Reuse the swim routes for fish, rays and octopuses. Give crabs a separate route along the usable edge of the Dock and near the protected bounds of Finder icons. When scenery is unavailable, use free desktop edges. Rotate the crab places when the tracks are full and keep the entire collection searchable.
+
 `SwimMap` places candidate centers in usable screen space. It reserves the footprint of each 172 × 30 point fish, a small sway margin, ASCII art and approximate icon bounds. Neighbors connect only when a whole fish can pass. Each swimmer reserves its origin and destination until the current leg ends. The map leaves about a fifth of its sites free for movement. An offset or stacked display can share a passage. Disconnected edges have no route.
 
 On entering fishing, a fish straddling a display boundary or covered by the search panel moves to a nearby free target on one screen. If the panel leaves insufficient room, the list still includes the entire collection. The underlying swim clock resumes at its previous time. A screen reconfiguration can rebuild the routes, while search, selection and the draft belong to the model.
@@ -52,7 +54,7 @@ Finder's desktop input window spans the screen. Keep the artwork below it and pl
 
 Use the rendered pose to locate desktop targets and reuse the windows across fish and drawing ticks. Poll the current pointer position while exposed fish can receive clicks and keep targets only in its vicinity. Pausing stops drawing updates and leaves the pointer check available for access to stationary fish. Complete a click when it begins and ends on the same fish within a small pointer movement threshold. Desktop and fishing share the saved body lookup by UUID. Close fishing after a successful copy and keep it open on failure so the search remains available.
 
-Allow diagonal travel when the full silhouette clears the route and neighboring swimmers. Blend the heading over successive frames and animate tail and fins from the shared clock. Keep the label horizontal above the rotating body. Use cached artwork and layer transforms to fit the existing frame budget.
+Allow diagonal travel when the full silhouette clears the route and neighboring swimmers. Blend the heading through a short turn. Project the title through the same bend and profile compression as the fish and use that projection for its click area. Restore comfortable reading on both sides of the turn. Use cached artwork and the shared clock for tail, fin, leg and tentacle movement.
 
 ## Rendering and animation
 

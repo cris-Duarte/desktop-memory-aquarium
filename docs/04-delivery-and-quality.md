@@ -44,7 +44,8 @@ The approved desktop integration extends the M3 experience before M4. Keep the o
 |---|---|
 | Launch and Spaces | No conventional app window. Change between two Spaces and click a visible fish to copy it. Click and drag in empty water, on Finder icons and in another app's window. Verify the desktop click preserves keyboard focus and higher windows receive input as usual. |
 | Fishing | Activate from the menu and shortcut. Check focus, first character, arrows, exact copy and panel dismissal after a successful copy by fish click, Return and Copy Text. Simulate a pasteboard error and verify the panel stays open for retry. Check Esc, an occupied shortcut, keyboard-only controls and VoiceOver. |
-| Turning and fin motion | Watch 50 fish swim diagonally and turn gradually with visible fin and tail movement. Titles stay horizontal and silhouettes clear obstacles, other fish and disconnected display edges. Pause, fishing and Reduce Motion stop fin and tail movement. |
+| Turning and articulation | Check a reversal frame by frame. The body and title bend together, compress briefly in profile and recover smooth movement and normal reading. Copy by UUID before, during and after the turn. Pause, fishing and Reduce Motion stop all recurring animation updates. |
+| Species and scenery | Profile 50 mixed animals and stress the task routes with 50 tasks. Check that crabs follow the Dock edge and icon contours before and after geometry changes, with a free edge when scenery is missing. Finder and Dock keep their clicks and drags. Check that limited physical places leave all saved records searchable. |
 | Real scenery | Test bottom, left, right and auto-hidden Dock. Move a folder, remove it mid-visit, group icons, open files, drag a document between two narrow obstacles, deny and revoke Finder access. No invisible click traps. |
 | Displays | Change scale, offset and arrangement. Follow a single ID across a shared edge. Disconnect a screen during fishing, editing and failed save. Retain the query, selection and draft. Check separate Spaces and mirrored displays. |
 | Depth | With 50 active fish and 20 places, see all 50 IDs after 30 replacements. Freeze just before and after a swap. Verify the selected identity, search and copy a submerged command. With no space, all 50 remain searchable. |
@@ -148,6 +149,18 @@ With the first set of 50 moving click targets, the process used 29.50% of one co
 Run `AQUARIUM_PANEL_CHECKS=1 AQUARIUM_DESKTOP_HIT_CHECK=1 bash scripts/profile-aquarium.sh` for the controls. Add `AQUARIUM_SPACE_CHECK=1` and switch to a second ordinary Space when the harness reports that it is waiting. Use `AQUARIUM_PROFILE_DESKTOP_INPUT=1` for the cadence profile with the simulated icon reader and click windows enabled.
 
 The native check covers event routing and clipboard behavior in the test app. A physical pointer walkthrough of the same live fish in both Spaces and another mixed-scale display configuration remain open.
+
+### Organic turns and animals by category
+
+On 2026-12-30 the macOS regression suite passed 16 groups. The simulation verified continuous heading, positive-width title projection, shared route reservations, crab tracks beside a bottom or side Dock, and reconfiguration around a moved icon. A crowd of 50 tasks rotated through the available edge places and retained every saved ID. The four species use the existing fixture categories and store format.
+
+In the [native controls run](evidence/animals-controls.jsonl), the isolated pasteboard received the exact command at the start, profile and end of a turn. The app's hit areas measured 120, 28 and 120 points. A real Space transition occurred between two local AppKit click checks. The second Space exposed both titles to WindowServer. Empty desktop points passed through, a drag produced no copy and fishing dismissed only after a successful write. The fixture remained unchanged.
+
+The [mixed-species profile](evidence/animals-profile.jsonl) exercised 50 visible animals with synthetic Finder geometry and desktop click targets enabled. Three 60-second moving samples recorded 29.36–30.00 scheduled updates per second. Worst p95 was 34.29 ms and CPU ranged from 19.11% to 22.60% of one core. Six intervals exceeded 50 ms across the run, with a maximum of 587.07 ms. Pause and hide recorded zero swim updates. Ten of ten lookups copied the exact text and dismissed fishing.
+
+The [final 60-second check](evidence/animals-profile-final.jsonl) repeated the moving sample after refining the silhouettes and synchronizing the click windows. It measured 30.00 scheduled updates per second, a 33.38 ms p95 and 20.01% of one CPU core. No update interval exceeded 50 ms in that sample.
+
+The controls run used synthetic pointer events inside the app. A manual walkthrough of dragging real Finder icons while crabs are nearby and a mixed-scale monitor check are still pending for the new routes.
 
 ### Remaining manual verification
 

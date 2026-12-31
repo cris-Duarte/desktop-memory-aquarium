@@ -16,6 +16,7 @@ private final class Surface: NSPanel {
         backgroundColor = .clear
         isOpaque = false
         hasShadow = false
+        animationBehavior = .none
         hidesOnDeactivate = false
         isMovable = false
         ignoresMouseEvents = role == .water || role == .notice
@@ -305,9 +306,10 @@ final class DesktopAquarium: NSObject {
         let existing = motion?.order.filter { fish[$0] != nil } ?? []
         let prior = Set(existing)
         let ids = existing + active.map(\.id).filter { !prior.contains($0) }
+        let categories = Dictionary(uniqueKeysWithValues: active.map { ($0.id, $0.category) })
         let map = SwimMap(screens: displays.map(\.screen), scenery: scenery, decorate: decorated)
-        if motion?.order != ids || motion?.map != map {
-            motion = AquariumMotion(map: map, ids: ids, time: clock.seconds(), limit: capacity)
+        if motion?.order != ids || motion?.map != map || motion?.categories != categories {
+            motion = AquariumMotion(map: map, ids: ids, categories: categories, time: clock.seconds(), limit: capacity)
         }
         for display in displays {
             let frame = display.screen.frame
@@ -372,17 +374,18 @@ final class DesktopAquarium: NSObject {
         }
         for pose in clickable {
             let title = displays.lazy.compactMap { $0.view.titleImage(of: pose.id) }.first
-            let rect = CGRect(x: (pose.center.x - 60).rounded(), y: (pose.center.y - 7).rounded(),
-                              width: 120, height: 14)
+            let rect = pose.copyFrame
             if let area = clickAreas[pose.id] {
-                area.view.setTitle(title)
-                if area.window.frame.origin != rect.origin { area.window.setFrameOrigin(rect.origin) }
+                area.view.setTitle(title, pose: pose)
+                if area.window.frame.size != rect.size { area.window.setFrame(rect, display: true, animate: false) }
+                else if area.window.frame.origin != rect.origin { area.window.setFrameOrigin(rect.origin) }
             } else {
                 let area = spareClickAreas.popLast() ?? makeClickArea(frame: rect)
                 area.view.fishID = pose.id
-                area.view.setTitle(title)
-                area.window.setFrame(rect, display: true)
+                area.view.setTitle(title, pose: pose)
+                area.window.setFrame(rect, display: false, animate: false)
                 area.window.orderFrontRegardless()
+                area.window.display()
                 clickAreas[pose.id] = area
             }
         }
@@ -533,6 +536,7 @@ final class DesktopAquarium: NSObject {
 
     private func copyFromDesktop(_ id: Fish.ID, at point: CGPoint) {
         guard desktopCopyReady, !hidden, !fishing, !fullScreen,
+              desktopPoses.contains(where: { $0.id == id && $0.copyFrame.contains(point) }),
               let success = model.copyActiveFish(id) else { return }
         showNotice(success: success, at: point)
     }

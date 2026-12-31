@@ -41,6 +41,40 @@ extension CommandFlowChecks {
         try expect(clock.seconds(at: resume.advanced(by: .seconds(2))) == 5, "Only active time advances motion")
 
         let ids = fixture.map(\.id)
+        var precedingSide = 1.0
+        for step in 0...60 {
+            let fraction = Double(step) / 60
+            let turn = SwimTurn(fromRight: true, progress: fraction)
+            let pose = FishPose(id: ids[0], center: CGPoint(x: 400, y: 250), facesRight: turn.side >= 0,
+                                opacity: 1, scale: 1, turn: turn)
+            try expect(turn.side <= precedingSide + 0.001 && precedingSide - turn.side < 0.1,
+                       "The heading changes continuously through a reversal")
+            let projection = pose.titleProjection
+            var previousEnd: CGPoint?
+            for i in 0..<projection.sliceCount {
+                let (source, warp) = projection.slice(i)
+                let start = CGPoint(x: source.minX, y: 0).applying(warp)
+                if let previousEnd {
+                    try expect(hypot(start.x - previousEnd.x, start.y - previousEnd.y) < 0.001,
+                               "The title baseline joins at each slice")
+                }
+                try expect(warp.a > 0, "Letters keep their reading order throughout the turn")
+                previousEnd = CGPoint(x: source.maxX, y: 0).applying(warp)
+            }
+            if step == 30 {
+                try expect(pose.copyFrame.width < 32 && pose.swimmingBounds.contains(pose.copyFrame),
+                           "The click target compresses with the visible title")
+            }
+            if [0, 30, 60].contains(step) {
+                var text = ""
+                model.copyText = { text = $0; return true }
+                try expect(model.copyActiveFish(pose.id) == true && text.utf8.elementsEqual(fixture[0].body.utf8),
+                           "The same body copies on both sides and while in profile")
+            }
+            precedingSide = turn.side
+        }
+        try expect(precedingSide == -1, "The fish surfaces on its other side")
+        print("PASS  Continuous fish turn, curved title and matching click frame")
         let area = CGRect(x: 0, y: 0, width: 1512, height: 982)
         let main = WaterScreen(frame: area, visible: CGRect(x: 0, y: 52, width: 1512, height: 897))
         let rock = CGPoint(x: 713, y: 650)
@@ -192,6 +226,7 @@ extension CommandFlowChecks {
             }
         }
         try expect(returned, "At least one fish emerges from the folder")
+        try checkSpecies(fixture, on: main, icon: rock)
         for kind in ["cfol", "cobj"] {
             let event = try FinderScenery.positionRequest(for: kind)
             try expect(event.paramDescriptor(forKeyword: 0x2D2D2D2D)?.descriptorType == 0x6F626A20,
@@ -200,5 +235,74 @@ extension CommandFlowChecks {
         let point = NSAppleEventDescriptor(descriptorType: 0x51447074, data: Data([40, 0, 236, 255]))!
         try expect(FinderScenery.decode(point, primaryTop: 982) == CGPoint(x: -20, y: 942), "Map Finder vertical/horizontal coordinates to desktop points")
         print("PASS  Finder coordinate conversion and temporary folder shelter")
+    }
+
+    @MainActor
+    private static func checkSpecies(_ fixture: [Fish], on screen: WaterScreen, icon: CGPoint) throws {
+        let ids = fixture.map(\.id)
+        let categories = Dictionary(uniqueKeysWithValues: fixture.map { ($0.id, $0.category) })
+        // Missing Finder geometry falls back to the clear screen edges.
+        let shore = SwimMap(screens: [screen], scenery: Scenery(), decorate: true)
+        var mixed = AquariumMotion(map: shore, ids: ids, categories: categories)
+        var last: [Fish.ID: FishPose] = [:]
+        var crabSteps = false
+        var octopusPulse = false
+        var rayGlide = false
+        for frame in 0...300 {
+            let poses = mixed.poses(at: Double(frame) / 10)
+            try expect(poses.count == 50 && Set(poses.map(\.id)) == Set(ids), "50 mixed animals stay available in the reference tank")
+            for (i, pose) in poses.enumerated() {
+                try expect(categories[pose.id] == pose.category, "Every visible pose keeps the saved category")
+                try expect(screen.usable.contains(pose.swimmingBounds), "The animal fits inside the visible desktop")
+                try expect(!poses[..<i].contains { $0.swimmingBounds.intersects(pose.swimmingBounds) },
+                           "Water and crab routes share the same reservations")
+                if let old = last[pose.id] {
+                    switch pose.category {
+                    case .task:
+                        crabSteps = crabSteps || abs(pose.center.x - old.center.x) > 1.4 && abs(pose.tailStroke) > 0.15
+                    case .reminder:
+                        octopusPulse = octopusPulse || abs(pose.finStroke - old.finStroke) > 0.18
+                    case .idea:
+                        rayGlide = rayGlide || abs(pose.finStroke - old.finStroke) > 0.12
+                    case .command: break
+                    }
+                }
+                last[pose.id] = pose
+            }
+        }
+        try expect(crabSteps && octopusPulse && rayGlide, "Each new species animates in the shared scene")
+
+        let withIcon = SwimMap(screens: [screen], scenery: Scenery(obstacles: [icon]), decorate: true)
+        let protected = Scenery.iconArea(icon)
+        let routes = withIcon.crabSites.map { withIcon.sites[$0] }
+        try expect(routes.contains { $0.reef != nil }, "Crabs can walk beside the Dock")
+        try expect(routes.contains { protected.insetBy(dx: -205, dy: -72).contains($0.center) },
+                   "Crabs can walk by the protected icon contour")
+        let height = screen.frame.height - 30
+        let width = screen.frame.width - 64
+        for (frame, edge) in [(CGRect(x: 64, y: 0, width: width, height: height), WaterScreen.Edge.left),
+                              (CGRect(x: 0, y: 0, width: width, height: height), WaterScreen.Edge.right)] {
+            let sideDock = SwimMap(screens: [WaterScreen(frame: screen.frame, visible: frame)],
+                                  scenery: Scenery(obstacles: [icon]), decorate: false)
+            try expect(sideDock.crabSites.contains { sideDock.sites[$0].reef == edge }, "Crab routes follow either side Dock")
+        }
+        let movedIcon = CGPoint(x: icon.x + 90, y: icon.y - 80)
+        let relocated = SwimMap(screens: [screen], scenery: Scenery(obstacles: [movedIcon]), decorate: true)
+        try expect(relocated != withIcon && relocated.crabSites.allSatisfy {
+            !Scenery.iconArea(movedIcon).intersects(SwimMap.corridor(from: relocated.sites[$0].center,
+                                                                  to: relocated.sites[$0].center))
+        }, "A geometry refresh clears the new icon position")
+        let crowdCategories = Dictionary(uniqueKeysWithValues: ids.map { ($0, FishCategory.task) })
+        var crowd = AquariumMotion(map: withIcon, ids: ids, categories: crowdCategories)
+        try expect(crowd.visibleCount > 0 && crowd.visibleCount < 50, "Task overflow takes turns on limited edge tracks")
+        var surfaced = Set<Fish.ID>()
+        for turn in 0...50 {
+            let poses = crowd.poses(at: Double(turn) * DepthOrder.turn, frozen: true)
+            surfaced.formUnion(poses.map(\.id))
+            try expect(poses.allSatisfy { $0.category == .task && !protected.intersects($0.swimmingBounds) },
+                       "The crab shelf leaves the icon's hit region clear")
+        }
+        try expect(surfaced == Set(ids) && Set(crowd.order) == Set(ids), "Every task gets a turn and keeps its ID")
+        print("PASS  Mixed species, Dock and icon tracks, and capacity rotation for 50 tasks")
     }
 }

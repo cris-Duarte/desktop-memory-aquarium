@@ -1,0 +1,18 @@
+{"desktopInputProfile":true,"drawnSlots":50,"event":"setup","fish":50,"ornament":1,"os":"Version 27.3.1 (Build 26C91)","reduceMotion":false,"requestedUpdateHz":30,"samplePlan":["moving","paused","hidden","moving","moving"],"sampleSeconds":60,"screens":["{{0, 52}, {1512, 897}}"],"settleSeconds":10}
+{"attempt":1,"copiedExactText":true,"detailMs":59.550167000000002,"dismissedOnCopy":true,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":205.434708,"searchMs":41.601666999999999}
+{"attempt":2,"copiedExactText":true,"detailMs":23.594583,"dismissedOnCopy":true,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":81.22508400000001,"searchMs":10.263707999999999}
+{"attempt":3,"copiedExactText":true,"detailMs":29.016209,"dismissedOnCopy":true,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":118.076708,"searchMs":12.383917}
+{"attempt":4,"copiedExactText":true,"detailMs":29.100750000000001,"dismissedOnCopy":true,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":126.82974999999999,"searchMs":12.266416000000001}
+{"attempt":5,"copiedExactText":true,"detailMs":24.227042000000001,"dismissedOnCopy":true,"event":"retrieval","keyPanel":true,"mode":"moving","panelMs":88.930207999999993,"searchMs":10.366167000000001}
+{"attempt":1,"copiedExactText":true,"detailMs":29.485666999999999,"dismissedOnCopy":true,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":110.956625,"searchMs":12.941208}
+{"attempt":2,"copiedExactText":true,"detailMs":37.165875,"dismissedOnCopy":true,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":120.79629199999999,"searchMs":15.954208000000001}
+{"attempt":3,"copiedExactText":true,"detailMs":28.037208,"dismissedOnCopy":true,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":83.88179199999999,"searchMs":11.902208}
+{"attempt":4,"copiedExactText":true,"detailMs":29.601624999999999,"dismissedOnCopy":true,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":110.489166,"searchMs":12.780084}
+{"attempt":5,"copiedExactText":true,"detailMs":29.435666999999999,"dismissedOnCopy":true,"event":"retrieval","keyPanel":true,"mode":"paused","panelMs":119.99858300000001,"searchMs":12.961167}
+{"event":"ornament","hideAndShow":true}
+{"appActive":false,"cpuPercentOneCore":20.46606331646602,"drawnSlots":50,"event":"sample","gapsAbove50Ms":1,"maxUpdateMs":63.892084000000004,"mode":"moving","p95UpdateMs":34.277665999999996,"run":1,"seconds":60.004602791000003,"surfaceVisible":true,"updateHz":29.997698781033829,"updates":1800}
+{"appActive":false,"cpuPercentOneCore":0.24742295261319144,"drawnSlots":50,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"paused","p95UpdateMs":0,"run":1,"seconds":60.181158791999998,"surfaceVisible":true,"updateHz":0,"updates":0}
+{"appActive":false,"cpuPercentOneCore":0.0038100670105705018,"drawnSlots":0,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":0,"mode":"hidden","p95UpdateMs":0,"run":1,"seconds":61.652458959000001,"surfaceVisible":false,"updateHz":0,"updates":0}
+{"appActive":false,"cpuPercentOneCore":19.10598600084446,"drawnSlots":50,"event":"sample","gapsAbove50Ms":5,"maxUpdateMs":587.07212499999991,"mode":"moving","p95UpdateMs":34.283791000000001,"run":2,"seconds":60.023120499999997,"surfaceVisible":true,"updateHz":29.355354825312691,"updates":1762}
+{"appActive":false,"cpuPercentOneCore":22.595753622675364,"drawnSlots":50,"event":"sample","gapsAbove50Ms":0,"maxUpdateMs":34.384166,"mode":"moving","p95UpdateMs":34.28725,"run":3,"seconds":60.000132000000001,"surfaceVisible":true,"updateHz":29.999934000145199,"updates":1800}
+{"event":"complete","fixtureUnchanged":true}

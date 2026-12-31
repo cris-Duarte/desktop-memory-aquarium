@@ -6,7 +6,7 @@
 
 ## Product vision and value proposition
 
-Desktop Memory Aquarium is a macOS aquarium made of the text you want to keep handy. Each title swims across the macOS desktop, behind the apps you use. Click a fish to copy its full text. Open fishing to search every fish and select a list result to read or edit it.
+Desktop Memory Aquarium is a macOS aquarium made of the text you want to keep handy. Each saved title moves across the macOS desktop as an animal of its category. Click its title to copy the full text. Open fishing to search the collection and select a list result to read or edit it.
 
 One fish holds a title and one body of related text. The body can contain several lines, such as a small group of commands for the same job. Each fish has one category (Command, Reminder, Task, or Idea) and an optional project tag. In the tank, the title forms the readable part of a character-based fish silhouette. Each category has a color and a text label.
 
@@ -21,7 +21,7 @@ If a Mac developer saves a reusable command with a memorable title and optional 
 | F-01 | Create and edit a fish | MVP | Save a nonblank title and body, select a category, and optionally assign a project tag. Reopening the aquarium shows the saved fish. Editing a fish updates it in place. Canceling an edit preserves the last saved version. |
 | F-02 | Find and copy a fish | MVP | Click a fish on the desktop or in fishing mode to copy its saved body. Search by title or body and filter by category or project. A successful copy preserves whitespace and line breaks. In fishing mode it also dismisses the panel and returns the keyboard to the previous app. |
 | F-03 | Release, restore, or delete a fish | MVP | Release moves the fish out of the aquarium and active search into Released Fish. Restore brings back the same text and tags. Delete Permanently in Released Fish requires confirmation and removes the item. |
-| F-04 | Show an aquarium with readable moving fish | MVP | Fish swim at several angles, turn gradually and move their fins and tails. Their titles stay horizontal. Pause and Reduce Motion stop swimming and fin movement while keeping copy and search available. |
+| F-04 | Show distinctive animals with readable titles | MVP | Commands swim as fish, tasks walk as crabs, reminders move as octopuses and ideas glide as rays. The title follows the fish's body during a turn, compresses briefly in profile and becomes readable again on the other side. Pause and Reduce Motion stop movement while keeping copy and search available. |
 | F-05 | Place an ASCII art decoration | MVP | Toggle a built-in ornament from the menu bar. The ornament leaves fish controls and search available. |
 | F-06 | Use the real desktop as scenery | MVP | Swim in every desktop Space, cross connected display edges, follow the Dock, take shelter at folders and steer around other icons. In normal use, exposed fish accept a copy click. Empty areas and windows, icons and the Dock above them retain their input. |
 | F-07 | Schedule reminders, complete tasks, and arrange the tank | Later | The MVP treats reminders, tasks, and ideas as tagged text. Review demand for due dates, notifications, completion, and a decoration editor after observing capture and retrieval. |
@@ -41,7 +41,7 @@ The empty aquarium offers **New Fish**. An empty search offers **Clear Filters**
 
 | Interaction | Behavior | Scope |
 |---|---|---|
-| Swim | Fish travel in several directions with gradual turns and rhythmic tail and fin movement. The title stays legible while the body changes angle. | MVP |
+| Move by category | Fish swim and turn through a short arc with the title on their body. Crabs walk sideways along the Dock and desktop icon contours. Octopuses pulse their arms and coast between pushes. Rays glide with slow, broad fin strokes. | MVP |
 | Copy with a click | A click on a visible fish copies its text. Desktop copying shows a short confirmation without taking focus. In the fishing list, selecting a result opens the details. | MVP |
 | School together | In the aquarium, fish matching a selected category or project gather in one area. The fixed list displays the same matches. With motion paused, matches can be highlighted in place. | Prototype experiment for filters |
 | Still water | **Pause Motion** stops swimming and skips hatch and release animations. The aquarium remains interactive. | MVP |

@@ -32,6 +32,7 @@ extension ProfileProbe {
             try await until("Desktop copy needs a Finder snapshot") { scene.desktopCopyReady }
             try await Task.sleep(for: .milliseconds(200))
             try await checkDesktopCopy(in: scene, clipboard: clipboard)
+            try checkTurningCopy(in: scene, clipboard: clipboard)
             if ProcessInfo.processInfo.environment["AQUARIUM_SPACE_CHECK"] == "1" {
                 try await checkCopyAfterSpaceChange(in: scene, clipboard: clipboard)
             }
@@ -202,6 +203,7 @@ extension ProfileProbe {
         var routedBelowOrdinaryWindows = 0
         var coveringLayers: [Int] = []
         var routes: [[Int]] = []
+        var targetWindows: [String] = []
         var missedExposedTargets = false
         for target in targets {
             guard let position = water.compactMap({ window -> CGPoint? in
@@ -244,6 +246,8 @@ extension ProfileProbe {
                 routes.append([window.windowNumber, window.level.rawValue, topWindow, levels[topWindow] ?? 0,
                                candidate, levels[candidate] ?? 0,
                                window.isOnActiveSpace ? 1 : 0])
+                let bounds = windows.first { $0[kCGWindowNumber as String] as? Int == window.windowNumber }?[kCGWindowBounds as String]
+                targetWindows.append("\(window.frame) at \(screenPoint), server bounds \(String(describing: bounds))")
             }
             let drag = CGPoint(x: point.x + 20, y: point.y)
             let priorCopy = scene.model.copyRevision
@@ -265,7 +269,7 @@ extension ProfileProbe {
             throw ProfileFailure(message: "Both same-title fish must copy by UUID, and the empty desktop must pass through")
         }
         guard !missedExposedTargets, routedThroughWindowServer + routedBelowOrdinaryWindows > 0 else {
-            throw ProfileFailure(message: "WindowServer did not route an exposed title to its copy window: \(routes)")
+            throw ProfileFailure(message: "WindowServer did not route an exposed title to its copy window: \(routes), \(targetWindows)")
         }
         emit(["event": "desktop_copy", "exactCopies": targets.count, "windowServerHits": routedThroughWindowServer,
               "windowServerHitsBelowForeground": routedBelowOrdinaryWindows, "coveringLayers": coveringLayers, "emptyWaterPassedThrough": true,
@@ -284,6 +288,45 @@ extension ProfileProbe {
         try await Task.sleep(for: .milliseconds(650))
         try await checkDesktopCopy(in: scene, clipboard: clipboard)
         emit(["event": "space_transition", "copiedAfterChange": true])
+    }
+
+    private func checkTurningCopy(in scene: DesktopAquarium, clipboard: NSPasteboard) throws {
+        guard let fish = scene.model.activeFish.first(where: { $0.category == .command }),
+              let screen = NSScreen.screens.first else {
+            throw ProfileFailure(message: "A command and a display are required for the turn check")
+        }
+        let water = NSApp.windows.compactMap { $0.contentView as? WaterView }
+        let image = water.lazy.compactMap { $0.titleImage(of: fish.id) }.first
+        guard let image else { throw ProfileFailure(message: "Missing cached command title") }
+        let window = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+                             backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.backgroundColor = WaterView.fishBodyColor
+        window.isOpaque = true
+        let view = DesktopFishTarget { id, _ in _ = scene.model.copyActiveFish(id) }
+        window.contentView = view
+        view.fishID = fish.id
+        let before = scene.model.copyRevision
+        var widths: [Double] = []
+        for phase in [0.0, 0.5, 1.0] {
+            let center = CGPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.midY)
+            let pose = FishPose(id: fish.id, center: center, facesRight: phase < 0.5, opacity: 1, scale: 1,
+                                turn: SwimTurn(fromRight: true, progress: phase))
+            let frame = pose.copyFrame
+            window.setFrame(frame, display: false)
+            view.setTitle(image, pose: pose)
+            let point = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+            widths.append(view.bounds.width)
+            view.mouseDown(with: try mouse(.leftMouseDown, in: window, point: point))
+            view.mouseUp(with: try mouse(.leftMouseUp, in: window, point: point))
+            guard clipboard.string(forType: .string)?.utf8.elementsEqual(fish.body.utf8) == true else {
+                throw ProfileFailure(message: "The turning title copied the wrong command")
+            }
+        }
+        guard scene.model.copyRevision == before + 3, widths[1] < widths[0] / 3, widths[0] == widths[2] else {
+            throw ProfileFailure(message: "The native title target did not shrink and recover during the turn")
+        }
+        emit(["event": "turn_copy", "exactCopies": 3, "targetWidths": widths])
     }
 
     private func checkShortcut(scene: DesktopAquarium, menu: NSMenu) throws {

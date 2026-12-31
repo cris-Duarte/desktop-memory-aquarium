@@ -1,6 +1,6 @@
 # Desktop Memory Aquarium
 
-A menu bar app for macOS that turns the titles of saved commands, reminders, tasks and ideas into fish. They swim on the desktop behind your windows. Fish for a command, copy it exactly, then return to your terminal.
+A menu bar app for macOS that turns saved commands, tasks, reminders and ideas into fish, crabs, octopuses and rays. They live on the desktop behind your windows. Fish for a command, copy it exactly, then return to your terminal.
 
 **Status** · Local development build targeting macOS 14+. [Desktop measurements and remaining checks](docs/04-delivery-and-quality.md#desktop-verification) are separate from the original window benchmark.
 
@@ -26,9 +26,9 @@ Look for the fish in the macOS menu bar. The app starts without a Dock icon or a
 
 ## Desktop behavior and privacy
 
-Fish change direction, move their tails and fins, and keep their titles horizontal. Extended displays share one collection. When space is tight, fish take turns on the surface. Search still covers all active fish. **Pause Motion** and Reduce Motion stop the entire swim animation. **Hide Aquarium** and **ASCII Decoration** live in the menu.
+Fish bend around a turn and their titles follow the curve. Crabs walk sideways beside the Dock, octopuses pulse their tentacles and rays glide with broad fin strokes. Extended displays share one collection. When space is tight, animals take turns on the surface. Search still covers all active records. **Pause Motion** and Reduce Motion stop every species. **Hide Aquarium** and **ASCII Decoration** live in the menu.
 
-Fish follow the visible Dock edge. Choose **Use Finder Icons for Desktop Copy…** to enable desktop copy, folder shelters and steering around files. macOS asks for Automation access to Finder. The app uses only icon coordinates to keep clicks on icons and drags in empty space working as usual. Click the title of an exposed fish to copy it. Fishing remains available if desktop copy cannot get the icon positions. After granting access in System Settings, choose **Retry Finder Access** if needed.
+Choose **Use Finder Icons for Desktop Copy…** to enable desktop copy, folder shelters and crab routes along icon contours. macOS asks for Automation access to Finder. The app uses icon coordinates to keep clicks on icons and drags in empty space working as usual. Click the visible title of an animal to copy its text. Crabs use free edges and fishing remains available if Finder coordinates are unavailable. After granting access in System Settings, choose **Retry Finder Access** if needed.
 
 Fish are stored as plain text in `~/Library/Application Support/com.crisduarte.desktopmemoryaquarium/aquarium.json`. Keep secrets out of the collection. Titles appear on the desktop, so hide the aquarium before sharing your screen.
 
