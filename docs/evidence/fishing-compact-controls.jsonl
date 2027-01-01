@@ -1,0 +1,9 @@
+{"desktopInputProfile":false,"drawnSlots":50,"event":"setup","fish":50,"ornament":1,"os":"Version 27.3.1 (Build 26C91)","reduceMotion":false,"requestedUpdateHz":30,"samplePlan":[],"sampleSeconds":60,"screens":["{{0, 52}, {1512, 897}}"],"settleSeconds":10}
+{"clickThrough":true,"event":"desktop","surfaces":1}
+{"event":"compact_copy","exactCopies":4}
+{"animals":50,"bodyBytes":62,"buttons":50,"category":"reminder","copiedExactText":true,"dismissedOnCopy":true,"event":"pointer"}
+{"animals":50,"bodyBytes":58,"buttons":50,"category":"task","copiedExactText":true,"dismissedOnCopy":true,"event":"pointer"}
+{"copiedExactText":true,"event":"fishing","failedCopyStayedOpen":true,"keyboard":true,"overlays":1,"pausePreserved":true}
+{"event":"menu","fishingWhileDesktopHidden":true,"hideAndShow":true,"released":true,"resumeDraft":true,"resumeSearch":true}
+{"event":"simulated","finderFallback":true,"fullScreenBlocked":true,"reduceMotionStopped":true}
+{"event":"complete","fixtureUnchanged":true}

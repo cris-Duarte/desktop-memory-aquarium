@@ -40,31 +40,59 @@ extension ProfileProbe {
             try choose("Use Finder Icons")
             guard !scene.desktopCopyReady else { throw ProfileFailure(message: "Desktop copy should return to click-through") }
         }
+        func openPanel() async throws -> NSWindow {
+            try choose("Fish Now")
+            try await until("Search should own the keyboard focus") {
+                scene.panelFocused && (NSApp.keyWindow?.firstResponder as? NSTextView)?.isFieldEditor == true
+            }
+            guard let panel = NSApp.keyWindow, panel.title == "Fish Now" else {
+                throw ProfileFailure(message: "Missing panel")
+            }
+            return panel
+        }
+        func fishingWindows() -> [NSWindow] {
+            NSApp.windows.filter {
+                $0.isVisible && $0.level == .floating && !$0.ignoresMouseEvents
+                    && $0.contentView is NSHostingView<FishingTargets>
+            }
+        }
         let priorApp = NSWorkspace.shared.frontmostApplication?.processIdentifier
-        try choose("Fish Now")
-        try await until("Floating panel should be key") { scene.panelFocused }
-        guard let panel = NSApp.keyWindow, panel.title == "Fish Now" else { throw ProfileFailure(message: "Missing panel") }
-        try await until("Search should accept the first character") { (panel.firstResponder as? NSTextView)?.isFieldEditor == true }
-        let targets = NSApp.windows.filter { $0.isVisible && $0.level == .floating && !$0.ignoresMouseEvents }
-        guard let overlay = targets.first(where: { $0.frame.contains(panel.frame) }),
-              let host = overlay.contentView as? NSHostingView<FishingTargets>,
-              let pose = host.rootView.poses.first(where: { $0.id != model.selectedID }),
-              let target = model.activeFish.first(where: { $0.id == pose.id }) else {
-            throw ProfileFailure(message: "No fish available to click")
+        let panel = try await openPanel()
+        let active = Dictionary(uniqueKeysWithValues: model.activeFish.map { ($0.id, $0) })
+        // A reduced-capacity run can start with either species below the surface.
+        let categories: [FishCategory?] = scene.visibleCount == active.count ? [.reminder, .task] : [nil]
+        for (index, category) in categories.enumerated() {
+            let overlays = fishingWindows()
+            let candidates = overlays.lazy.compactMap { overlay -> (NSWindow, FishPose)? in
+                guard let host = overlay.contentView as? NSHostingView<FishingTargets>,
+                      let pose = host.rootView.poses.first(where: {
+                          $0.id != model.selectedID && (category == nil || $0.category == category)
+                      }) else { return nil }
+                return (overlay, pose)
+            }
+            guard let (overlay, pose) = candidates.first, let target = active[pose.id] else {
+                throw ProfileFailure(message: "No visible \(category?.rawValue ?? "animal") available to click in fishing")
+            }
+            try await Task.sleep(for: .milliseconds(100))
+            if index == 0, let behindPanel = overlays.first(where: { $0.frame.contains(panel.frame) }) {
+                try saveFishingPreview(overlay: behindPanel, panel: panel)
+            }
+            let point = overlay.convertPoint(fromScreen: pose.titleCenter)
+            let before = model.copyRevision
+            NSApp.postEvent(try mouse(.leftMouseUp, in: overlay, point: point), atStart: true)
+            overlay.sendEvent(try mouse(.leftMouseDown, in: overlay, point: point))
+            try await until("A \(target.category.rawValue) click should copy the entire body and close fishing") {
+                !scene.panelVisible && !scene.fishing && fishingWindows().isEmpty
+                    && model.copyRevision == before + 1
+                    && clipboard.string(forType: .string)?.utf8.elementsEqual(target.body.utf8) == true
+            }
+            let buttons = overlays.compactMap { ($0.contentView as? NSHostingView<FishingTargets>)?.rootView.poses.count }
+                .reduce(0, +)
+            emit(["event": "pointer", "category": target.category.rawValue, "copiedExactText": true,
+                  "dismissedOnCopy": true, "bodyBytes": target.body.utf8.count, "animals": active.count, "buttons": buttons])
+            _ = try await openPanel()
         }
-        try await Task.sleep(for: .milliseconds(100))
-        try saveFishingPreview(overlay: overlay, panel: panel)
-        let point = overlay.convertPoint(fromScreen: pose.center)
-        NSApp.postEvent(try mouse(.leftMouseUp, in: overlay, point: point), atStart: true)
-        overlay.sendEvent(try mouse(.leftMouseDown, in: overlay, point: point))
-        try await until("A fish click should copy and close fishing") {
-            !scene.panelVisible && clipboard.string(forType: .string)?.utf8.elementsEqual(target.body.utf8) == true
-        }
-        emit(["event": "pointer", "copiedExactText": true, "dismissedOnCopy": true, "buttons": host.rootView.poses.count])
-        try choose("Fish Now")
-        try await until("Search is ready after reopening") {
-            scene.panelFocused && (panel.firstResponder as? NSTextView)?.isFieldEditor == true
-        }
+        let targets = fishingWindows()
         func send(_ code: UInt16, _ text: String) throws {
             guard let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
@@ -152,9 +180,18 @@ extension ProfileProbe {
         try choose("ASCII Decoration")
         try choose("Hide Aquarium")
         guard !desktop.contains(where: \.isVisible) else { throw ProfileFailure(message: "Hide failed") }
+        _ = try await openPanel()
+        guard !fishingWindows().isEmpty else {
+            throw ProfileFailure(message: "Fishing targets should appear with the desktop aquarium hidden")
+        }
+        scene.closeFishing()
+        guard !desktop.contains(where: \.isVisible) else {
+            throw ProfileFailure(message: "Fishing should preserve the hidden desktop setting")
+        }
         try choose("Show Aquarium")
         guard desktop.allSatisfy(\.isVisible) else { throw ProfileFailure(message: "Show failed") }
-        emit(["event": "menu", "resumeDraft": true, "resumeSearch": true, "released": true, "hideAndShow": true])
+        emit(["event": "menu", "resumeDraft": true, "resumeSearch": true, "released": true, "hideAndShow": true,
+              "fishingWhileDesktopHidden": true])
 
         simulateFullScreen = true
         scene.menuNeedsUpdate(menu)

@@ -43,7 +43,7 @@ The approved desktop integration extends the M3 experience before M4. Keep the o
 | Scenario | Evidence required |
 |---|---|
 | Launch and Spaces | No conventional app window. Change between two Spaces and click a visible fish to copy it. Click and drag in empty water, on Finder icons and in another app's window. Verify the desktop click preserves keyboard focus and higher windows receive input as usual. |
-| Fishing | Activate from the menu and shortcut. Check focus, first character, arrows, exact copy and panel dismissal after a successful copy by fish click, Return and Copy Text. Simulate a pasteboard error and verify the panel stays open for retry. Check Esc, an occupied shortcut, keyboard-only controls and VoiceOver. |
+| Fishing | Activate from the menu and shortcut. With 50 animals loaded, click an octopus and a crab in separate fishing sessions. Compare each full body with the clipboard and verify that the search panel closes after each click. Check focus, first character, arrows, Return and Copy Text. Simulate a pasteboard error and verify the panel stays open for retry. Check Esc, an occupied shortcut, keyboard-only controls and VoiceOver. |
 | Turning and articulation | Check a reversal frame by frame. The body and title bend together, compress briefly in profile and recover smooth movement and normal reading. Copy by UUID before, during and after the turn. Pause, fishing and Reduce Motion stop all recurring animation updates. |
 | Species and scenery | Profile 50 mixed animals and stress the task routes with 50 tasks. Check that crabs follow the Dock edge and icon contours before and after geometry changes, with a free edge when scenery is missing. Finder and Dock keep their clicks and drags. Check that limited physical places leave all saved records searchable. |
 | Compact titles | Render short and long task and reminder titles on the desktop and in fishing. Check that the third line fits and that a longer title ends in an ellipsis. Click the top and bottom of each compact desktop target and compare the clipboard with the complete saved body. |
@@ -163,7 +163,11 @@ The [final 60-second check](evidence/animals-profile-final.jsonl) repeated the m
 
 The controls run used synthetic pointer events inside the app. A manual walkthrough of dragging real Finder icons while crabs are nearby and a mixed-scale monitor check are still pending for the new routes.
 
-For the compact titles, an offscreen preview rendered both the desktop and fishing artwork. It showed three lines and a trailing ellipsis for long titles. The desktop target check copied the complete saved body from the first and third lines of each compact animal, four exact copies in total. The full controls run stopped before the fishing click check with the same missing-target error in the preceding version and in this build.
+For the compact titles, an offscreen preview rendered both the desktop and fishing artwork. It showed three lines and a trailing ellipsis for long titles. The desktop target check copied the complete saved body from the first and third lines of each compact animal, four exact copies in total.
+
+The fishing panel previously hid the desktop windows and then checked their active Space membership before showing its targets. This could leave the search panel open with no clickable animals. Fishing windows now use their own active Space placement.
+
+On macOS 27.3.1 with one display, the [native panel check](evidence/fishing-compact-controls.jsonl) showed 50 clickable animals. Local AppKit clicks on an octopus and a crab copied their 62-byte and 58-byte bodies to an isolated pasteboard, including the final newline, and closed the search panel and fishing windows each time. The check also opened targets while the desktop aquarium was hidden and verified that the fixture remained byte-for-byte unchanged.
 
 ### Remaining manual verification
 

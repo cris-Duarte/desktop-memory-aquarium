@@ -503,9 +503,9 @@ final class DesktopAquarium: NSObject {
         for target in targets { target.orderOut(nil) }
         targets.removeAll()
         guard let frozen = motion?.poses(at: clock.seconds(), frozen: true), let map = motion?.map else { return }
+        // Fishing windows join the active Space independently of the now-hidden water windows.
         for display in displays {
             let screen = display.screen
-            guard display.window.isOnActiveSpace else { continue }
             let surface = Surface(frame: screen.frame, role: .fishing)
             let poses = map.fishingTargets(frozen, on: screen, avoiding: panel.frame)
             let view = FishingTargets(screen: screen.frame,
