@@ -46,6 +46,7 @@ The approved desktop integration extends the M3 experience before M4. Keep the o
 | Fishing | Activate from the menu and shortcut. Check focus, first character, arrows, exact copy and panel dismissal after a successful copy by fish click, Return and Copy Text. Simulate a pasteboard error and verify the panel stays open for retry. Check Esc, an occupied shortcut, keyboard-only controls and VoiceOver. |
 | Turning and articulation | Check a reversal frame by frame. The body and title bend together, compress briefly in profile and recover smooth movement and normal reading. Copy by UUID before, during and after the turn. Pause, fishing and Reduce Motion stop all recurring animation updates. |
 | Species and scenery | Profile 50 mixed animals and stress the task routes with 50 tasks. Check that crabs follow the Dock edge and icon contours before and after geometry changes, with a free edge when scenery is missing. Finder and Dock keep their clicks and drags. Check that limited physical places leave all saved records searchable. |
+| Compact titles | Render short and long task and reminder titles on the desktop and in fishing. Check that the third line fits and that a longer title ends in an ellipsis. Click the top and bottom of each compact desktop target and compare the clipboard with the complete saved body. |
 | Real scenery | Test bottom, left, right and auto-hidden Dock. Move a folder, remove it mid-visit, group icons, open files, drag a document between two narrow obstacles, deny and revoke Finder access. No invisible click traps. |
 | Displays | Change scale, offset and arrangement. Follow a single ID across a shared edge. Disconnect a screen during fishing, editing and failed save. Retain the query, selection and draft. Check separate Spaces and mirrored displays. |
 | Depth | With 50 active fish and 20 places, see all 50 IDs after 30 replacements. Freeze just before and after a swap. Verify the selected identity, search and copy a submerged command. With no space, all 50 remain searchable. |
@@ -161,6 +162,8 @@ The [mixed-species profile](evidence/animals-profile.jsonl) exercised 50 visible
 The [final 60-second check](evidence/animals-profile-final.jsonl) repeated the moving sample after refining the silhouettes and synchronizing the click windows. It measured 30.00 scheduled updates per second, a 33.38 ms p95 and 20.01% of one CPU core. No update interval exceeded 50 ms in that sample.
 
 The controls run used synthetic pointer events inside the app. A manual walkthrough of dragging real Finder icons while crabs are nearby and a mixed-scale monitor check are still pending for the new routes.
+
+For the compact titles, an offscreen preview rendered both the desktop and fishing artwork. It showed three lines and a trailing ellipsis for long titles. The desktop target check copied the complete saved body from the first and third lines of each compact animal, four exact copies in total. The full controls run stopped before the fishing click check with the same missing-target error in the preceding version and in this build.
 
 ### Remaining manual verification
 

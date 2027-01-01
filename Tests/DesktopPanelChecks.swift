@@ -26,6 +26,7 @@ extension ProfileProbe {
             try checkShortcut(scene: scene, menu: menu)
         }
         scene.paused = true
+        try checkCompactCopy(in: scene, clipboard: clipboard)
         let desktopHitCheck = ProcessInfo.processInfo.environment["AQUARIUM_DESKTOP_HIT_CHECK"] == "1"
         if desktopHitCheck {
             try choose("Use Finder Icons")
@@ -191,6 +192,36 @@ extension ProfileProbe {
             context: nil, eventNumber: 1, clickCount: 1, pressure: 1)
         else { throw ProfileFailure(message: "Missing mouse event") }
         return event
+    }
+
+    private func checkCompactCopy(in scene: DesktopAquarium, clipboard: NSPasteboard) throws {
+        let fish = [FishCategory.task, .reminder].compactMap { category in
+            scene.model.activeFish.first { $0.category == category }
+        }
+        guard fish.count == 2 else { throw ProfileFailure(message: "Missing compact animals in fixture") }
+        let window = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
+                             backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let view = DesktopFishTarget { id, _ in _ = scene.model.copyActiveFish(id) }
+        window.contentView = view
+        for item in fish {
+            let pose = FishPose(id: item.id, center: CGPoint(x: 100, y: 100), facesRight: true,
+                                opacity: 1, scale: 1, category: item.category)
+            window.setFrame(pose.copyFrame, display: false)
+            view.fishID = item.id
+            for offset in [-12.0, 12.0] {
+                let point = CGPoint(x: view.bounds.midX, y: view.bounds.midY + offset)
+                let before = scene.model.copyRevision
+                view.mouseDown(with: try mouse(.leftMouseDown, in: window, point: point))
+                view.mouseUp(with: try mouse(.leftMouseUp, in: window, point: point))
+                guard scene.model.copyRevision == before + 1,
+                      clipboard.string(forType: .string)?.utf8.elementsEqual(item.body.utf8) == true else {
+                    throw ProfileFailure(message: "A compact animal's outer title line should copy its full body")
+                }
+            }
+        }
+        emit(["event": "compact_copy", "exactCopies": 4])
     }
 
     private func checkDesktopCopy(in scene: DesktopAquarium, clipboard: NSPasteboard) async throws {

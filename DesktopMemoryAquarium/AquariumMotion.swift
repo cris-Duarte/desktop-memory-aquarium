@@ -255,7 +255,7 @@ struct SwimTurn: Equatable {
 // Local coordinates use the title center as their origin. Swimming artwork
 // and the bounded desktop receiver both draw from this projection.
 struct TitleProjection: Equatable {
-    static let size = CGSize(width: 112, height: 22)
+    let size: CGSize
     let width: Double
     let bend: Double
     let lean: Double
@@ -263,19 +263,52 @@ struct TitleProjection: Equatable {
     var sliceCount: Int { abs(bend) > 0.25 ? 6 : 1 }
 
     func slice(_ index: Int) -> (source: CGRect, transform: CGAffineTransform) {
-        let step = Self.size.width / Double(sliceCount)
-        let left = -Self.size.width / 2 + Double(index) * step
+        let step = size.width / Double(sliceCount)
+        let left = -size.width / 2 + Double(index) * step
         let right = left + step
         let y = baseline(left)
         let slope = (baseline(right) - y) / step
-        return (CGRect(x: left, y: -Self.size.height / 2, width: step, height: Self.size.height),
+        return (CGRect(x: left, y: -size.height / 2, width: step, height: size.height),
                 CGAffineTransform(a: width, b: slope, c: 0, d: 1, tx: 0, ty: y - slope * left))
     }
 
     private func baseline(_ x: Double) -> Double {
-        let normalized = x / (Self.size.width / 2)
+        let normalized = x / (size.width / 2)
         return bend * normalized * normalized + lean * x * width
     }
+}
+
+struct AnimalLayout {
+    let size: CGSize
+    let titleSize: CGSize
+    let copySize: CGSize
+    let titleOffset: CGFloat
+    let lineLimit: Int
+
+    init(category: FishCategory) {
+        switch category {
+        case .task:
+            size = CGSize(width: 114, height: 42)
+            titleSize = CGSize(width: 56, height: 36)
+            copySize = CGSize(width: 60, height: 34)
+            titleOffset = 1
+            lineLimit = 3
+        case .reminder:
+            size = CGSize(width: 102, height: 42)
+            titleSize = CGSize(width: 54, height: 36)
+            copySize = CGSize(width: 58, height: 34)
+            titleOffset = 3
+            lineLimit = 3
+        case .command, .idea:
+            size = SwimMap.fishSize
+            titleSize = CGSize(width: 112, height: 22)
+            copySize = CGSize(width: 120, height: 14)
+            titleOffset = 0
+            lineLimit = 1
+        }
+    }
+
+    var isCompact: Bool { lineLimit > 1 }
 }
 
 struct FishPose: Equatable {
@@ -290,24 +323,26 @@ struct FishPose: Equatable {
     var turn: SwimTurn?
     var category: FishCategory = .command
     var side: Double { turn?.side ?? (facesRight ? 1 : -1) }
+    var layout: AnimalLayout { AnimalLayout(category: category) }
     var titleProjection: TitleProjection {
-        TitleProjection(width: turn?.width ?? 1, bend: turn?.bend ?? 0, lean: pitch)
+        TitleProjection(size: layout.titleSize, width: turn?.width ?? 1, bend: turn?.bend ?? 0, lean: pitch)
     }
     var titleCenter: CGPoint {
-        CGPoint(x: center.x, y: center.y + (category == .reminder ? 4 * scale : 0))
+        CGPoint(x: center.x, y: center.y + layout.titleOffset * scale)
     }
     var swimmingBounds: CGRect {
-        centeredBounds(CGSize(width: SwimMap.swimmingSize.width * (turn?.width ?? 1),
-                             height: SwimMap.swimmingSize.height))
+        let size = layout.isCompact ? layout.size : SwimMap.swimmingSize
+        return centeredBounds(CGSize(width: size.width * (turn?.width ?? 1), height: size.height))
     }
     var copyFrame: CGRect {
-        let width = ((category == .task ? 116.0 : 120.0) * titleProjection.width * scale).rounded(.down)
-        let height = (14 * scale).rounded(.down)
-        return CGRect(x: (titleCenter.x - width / 2).rounded(), y: (titleCenter.y - height / 2).rounded(),
+        let width = (layout.copySize.width * (turn?.width ?? 1) * scale).rounded(.down)
+        let height = (layout.copySize.height * scale).rounded(.down)
+        let anchor = titleCenter
+        return CGRect(x: (anchor.x - width / 2).rounded(), y: (anchor.y - height / 2).rounded(),
                       width: width, height: height)
     }
     var bounds: CGRect {
-        centeredBounds(SwimMap.fishSize)
+        centeredBounds(layout.size)
     }
 
     private func centeredBounds(_ size: CGSize) -> CGRect {
