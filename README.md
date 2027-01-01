@@ -2,7 +2,7 @@
 
 A menu bar app for macOS that turns saved commands, tasks, reminders and ideas into fish, crabs, octopuses and rays. They live on the desktop behind your windows. Fish for a command, copy it exactly, then return to your terminal.
 
-**Status** · Local development build targeting macOS 14+. [Desktop measurements and remaining checks](docs/04-delivery-and-quality.md#desktop-verification) are separate from the original window benchmark.
+**Status** · MVP candidate 0.1.0 (1), tested locally on macOS 27.3.1. Runtime testing on macOS 14 and the personal-use trial are pending. [Candidate verification](docs/04-delivery-and-quality.md#m4-candidate-report)
 
 ![Fishing mode with 50 synthetic fish and a selected Git command](docs/evidence/fishing-preview.png)
 

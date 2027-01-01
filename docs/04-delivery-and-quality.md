@@ -1,8 +1,8 @@
 # 04 · Delivery and quality
 
-**Last reviewed** · 2026-12-30
+**Last reviewed** · 2027-01-01
 
-**Stage** · M3 extended to the macOS desktop. The [desktop verification](#desktop-verification) separates native checks, simulations and pending manual work. M4 remains open.
+**Stage** · M4 candidate built and tested on the development Mac. Minimum-version, manual accessibility and personal validation gates remain open. [M4 candidate report](#m4-candidate-report)
 
 ## Delivery plan and progress
 
@@ -13,9 +13,40 @@ Use the [Discovery decision](01-discovery.md#discovery-plan) to confirm the comm
 | M1 · Save and retrieve a command | Create and edit a fish in the stationary view. Quit and reopen the app, find the intended fish by text and project, and copy its body with whitespace intact. Pass T-01 and T-02. | Verified on the development Mac | [Local run guide](../README.md#run-locally) and M1 verification below. |
 | M2 · Complete the local lifecycle | Release, restore, and permanently delete fish from the local collection. Verify that real file writes, failed saves, and restarts leave the visible state consistent with the saved file. Pass T-03 through T-07. | Verified on the development Mac | Lifecycle smoke test, repository checks, and process-interruption results below. |
 | M3 · Deliver the accessible aquarium | Select a text fish or a stationary result, pause motion, and toggle the ASCII ornament. Run the 50-fish protocol, record a baseline, and verify the resulting performance budget. Pass T-08 through T-10. | Implemented. The recorded samples met the budget. Manual checks are pending. | [50-fish results](#m3-verification--50-fish) and [raw measurements](evidence/aquarium-50-profile.jsonl). |
-| M4 · Verify the MVP candidate | Build from a clean checkout, repeat the core flow on the development Mac and the proposed minimum macOS version, and review the [product validation gates](02-product.md#roadmap-and-decision-gates). Record the build, supported versions verified, and remaining issues. | Planned | Build and test report, one-workweek usage log, and a link to the reviewed commit or release candidate. |
+| M4 · Verify the MVP candidate | Build from a clean checkout, repeat the core flow on the development Mac and the proposed minimum macOS version, and review the [product validation gates](02-product.md#roadmap-and-decision-gates). Record the build, supported versions verified, and remaining issues. | Local build and automated checks passed. Sonoma, remaining manual checks and personal validation are pending. | [M4 candidate report](#m4-candidate-report) and [personal validation plan](06-validation-and-learning.md#experiment-design). |
 
 The approved desktop integration extends the M3 experience before M4. Keep the original window results below as a separate baseline. Recheck T-01 through T-10 using the menu, fishing panels and shared collection. The desktop checks apply to the candidate even if the original window passed.
+
+## M4 candidate report
+
+On 2027-01-01, a clean source archive built successfully with `scripts/build-app.sh`. The local app is version **0.1.0 (1)**, with an ad hoc signature and an arm64 executable. The environment was a MacBook Pro (Mac15,6), Apple M3 Pro, macOS **27.3.1 (26C91)**, Swift 6.3.3 and SDK 26.5. Both the executable and bundle declare macOS 14.0 as their minimum. The bundle signature passed local verification, and a copy with an isolated data directory launched as a menu bar app. [Source commit `c131c5235a78`](https://github.com/cris-Duarte/desktop-memory-aquarium/commit/c131c5235a78b19d64842c03cddca1c167a2aa1f)
+
+| Check | Result on the development Mac |
+|---|---|
+| T-01–T-07 · Capture, copy and local lifecycle | All 16 regression groups passed, including exact clipboard bytes, reopening, save failures, serialized commits and process interruption. A local probe also reopened the same disposable store across five processes. It used the production menu, search field and Return action for copy, and the app model for edits and lifecycle changes. The original text, project and deletion state each survived a relaunch. [Regression and launch evidence](evidence/m4-command-and-lifecycle.txt) |
+| T-08 · Aquarium interaction | Native controls passed with 50 and 20 occupied positions. A click on each compact species copied its full body and closed fishing. The 20-position run also found and copied a submerged record. Both test data files remained unchanged. [Native control runs](evidence/m4-panel-controls.jsonl) |
+| Desktop pointer routing | With synthetic Finder geometry, WindowServer routed both exposed targets to the app's copy windows. Two same-title commands copied by UUID, a drag produced no copy and blank desktop space passed input through. The turn check copied the exact body three times across the profile change. [Native control runs](evidence/m4-panel-controls.jsonl) |
+| T-09 · Accessible workflow | Native keyboard search, selection, copy and dismissal passed. A simulated Reduce Motion preference stopped updates. The full keyboard and VoiceOver walkthrough with the real Reduce Motion setting remains open. |
+| T-10 · ASCII ornament | Local controls toggled the ornament with the 50-animal fixture, then redrew the paused aquarium. Adjacent target clearance passed in the motion simulation. |
+
+### Candidate performance
+
+Both configurations loaded the same 50 synthetic animals and enabled desktop copy with simulated Finder geometry. Each configuration ran three 60-second samples while moving, three paused and three hidden, with 10 seconds of settling before each sample. The profile counts scheduled layer updates. AppKit compositor frames and physical shortcut delivery require separate checks.
+
+| Visible positions | Scheduled updates/s in motion | Worst p95 interval | Intervals over 50 ms | Median CPU, one core | Exact copies | Maximum search / detail |
+|---|---|---|---|---|---|---|
+| 50 | 29.98–30.00 | 34.27 ms | 1 | 19.62% | 10/10 | 40.54 / 56.48 ms |
+| 20 | 30.00 | 35.20 ms | 0 | 12.71% | 10/10 | 42.27 / 59.97 ms |
+
+All six moving samples met the cadence budget. The longest gap was 66.12 ms and accounted for 0.056% of the intervals in its sample. The 12 paused and hidden samples recorded zero updates. All lookups met the 100 ms search and detail budget. Peak panel opening was 175.80 ms with 50 positions and 196.38 ms with 20. Both profile runs left the sample data unchanged. [Raw profile results](evidence/m4-performance.jsonl)
+
+### M4 exit decision
+
+macOS 27.3.1 is the runtime verified in this report. Sonoma remains pending by decision. The Xcode project and shared scheme passed format checks on the development Mac. The full scheme build is configured in the [macOS workflow](../.github/workflows/macos-checks.yml) and awaits a GitHub Actions run. GitHub retired its Sonoma-hosted runner, so the workflow uses macOS 15. [GitHub · macOS 14 runner retirement](https://github.blog/changelog/2026-10-01-github-actions-macos-14-runner-image-retirement/)
+
+The product gate remains open. The engineering tests used synthetic data. Review the owner's usual-tools baseline and one-workweek trial for exact retrieval, comparable lookup times and voluntary reuse before closing M4. Keep the diary local and summarize its results in the case study. [Personal validation plan](06-validation-and-learning.md#experiment-design)
+
+The remaining native checks are listed in [desktop verification](#remaining-manual-verification).
 
 ## Reproducible setup
 
@@ -34,7 +65,7 @@ The approved desktop integration extends the M3 experience before M4. Keep the o
 | T-05 | Invalid or inaccessible store | Open malformed JSON, duplicate IDs, a valid file with a future schema version, and an unreadable file. Compare the saved bytes after restoring read access. Correct the test fixture and retry. | The app reports a read error, preserves the file, and blocks writes until a valid collection loads. Retry recovers once the file can be loaded. | Repository integration |
 | T-06 | Interruption during save | Run the process-interruption protocol in a disposable test store. Relaunch after each termination and decode the file. | The entire previous or next snapshot loads according to when termination occurred. An acknowledged save survives relaunch. | Process-level test |
 | T-07 | Serialized commits | Queue changes to two different fish through the same repository. In the app, hold a save in progress, try Save again, and let the original write complete. Relaunch and inspect the file. | Both repository changes persist. The repeated Save results in one commit and one fish. | Repository integration and app smoke test |
-| T-08 | F-04 · Frame pacing and interaction | Run the 50-fish protocol in moving, paused, and hidden modes. Check stationary fish on wide and narrow desktops, including targets near a screen seam or the search panel. | The right details open from the tank and list. Titles remain legible or truncate predictably. The stopped-motion and performance checks below pass. | Profile and manual interaction check |
+| T-08 | F-04 · Frame pacing and interaction | Run the 50-fish protocol in moving, paused, and hidden modes. Check stationary fish on wide and narrow desktops, including targets near a screen seam or the search panel. | A fishing target copies the intended body and closes the search panel. A list result opens the matching details. Titles remain legible or truncate predictably. The stopped-motion and performance checks below pass. | Profile and manual interaction check |
 | T-09 | F-01–F-04 · Accessible workflow | Use keyboard only, then VoiceOver, to create, find, copy, edit, and release a fish and access restoration. Repeat with Reduce Motion on. | Labels include the full title and category. Focus moves to details and returns to a usable control. Pause and Reduce Motion stop swimming and skip hatch and release effects while actions remain available. | Manual on macOS |
 | T-10 | F-05 · Ornament | Toggle the built-in ASCII ornament with 50 fish outside the measured runs and select a fish near it. | The ornament shows and hides, and adjacent fish and stationary controls remain operable. | Manual on macOS |
 
@@ -221,7 +252,7 @@ Any partial document, missing previously committed record, or discrepancy after 
 
 ## CI, release, and evidence
 
-Once the build is reproducible, run deterministic repository and search tests with the macOS build checks. Keep hardware profiling, VoiceOver, clipboard, and process-interruption checks in the local verification report.
+The macOS workflow builds the shared Release scheme and runs the regression suite on pull requests and pushes to `main`. Keep hardware profiling, VoiceOver and native desktop interaction in the local verification report.
 
 Record each run's date, commit, test ID, environment, fixture, and result. Include the version and build validation in the release record once an artifact exists. Link the fixture, test output, traces, and synthetic demo from the evidence index.
 

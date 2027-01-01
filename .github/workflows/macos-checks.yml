@@ -1,0 +1,29 @@
+name: macOS checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build the shared Xcode scheme
+        run: |
+          xcodebuild \
+            -project DesktopMemoryAquarium.xcodeproj \
+            -scheme "Desktop Memory Aquarium" \
+            -configuration Release \
+            -destination "generic/platform=macOS" \
+            -derivedDataPath .build/Xcode \
+            CODE_SIGNING_ALLOWED=NO build
+      - name: Run regression checks
+        run: bash scripts/test-command-flow.sh

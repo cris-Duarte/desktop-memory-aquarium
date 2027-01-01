@@ -1,0 +1,21 @@
+PASS  Create, validate and save a command
+PASS  Edit, reopen, search and filter the saved collection
+PASS  Plain-text copy preserves tabs, Unicode and line endings
+PASS  An unsupported store stays untouched
+PASS  Release, restore and permanent deletion survive reopening
+PASS  Failed create, edit, release, restore and delete preserve memory and file bytes
+PASS  A real atomic-write permission error preserves the previous snapshot
+PASS  Malformed JSON, duplicate IDs and unreadable files stay intact; Retry recovers
+PASS  Terminating the writer before and after atomic replacement recovers the expected snapshot
+PASS  Repository writes serialize and the app rejects a second pending save
+PASS  Continuous fish turn, curved title and matching click frame
+PASS  50 distinct fish clear the reef, garden and file obstacles for 60 simulated seconds
+PASS  Depth, frozen handoff, zero capacity and exact submerged copy
+PASS  One collection crosses touching displays and avoids gaps
+PASS  Mixed species, Dock and icon tracks, and capacity rotation for 50 tasks
+PASS  Finder coordinate conversion and temporary folder shelter
+PASS create: empty launch, New Fish menu, invalid draft, save, edit and discard
+PASS retrieve-release: clean process, body search, local Return, exact copy, close and release
+PASS restore: clean process, Released Fish menu and restoration
+PASS verify: clean process after restoration, matching title, project and body
+PASS verify-deletion: clean process after permanent deletion
